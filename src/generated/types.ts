@@ -5,36 +5,30 @@
 
 /**
  * @description Error response
- * @type object
  */
 export type AuthErrorResponse = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
 
 /**
  * @description User information including email, full name, and profile image
- * @type object
  */
 export type User = {
   /**
    * @description Email address associated with the user account
    *
    * Format: `email`
-   * @type string
    */
   email: string;
   /**
    * @description Name of the user
-   * @type string
    */
   name: string;
 };
@@ -42,7 +36,6 @@ export type User = {
 /**
  * @description Unique identifier for a user account
  * @pattern [a-zA-Z0-9_-~:]+
- * @type string
  */
 export type UserID = string;
 
@@ -50,26 +43,22 @@ export type UserWithID = User & {
   /**
    * @description Unique identifier for a user account
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   id: UserID;
 };
 
 /**
  * @description Request payload for creating a new organization
- * @type object
  */
 export type CreateOrganizationRequest = {
   /**
    * @description Name for the new organization
-   * @type string
    */
   name: string;
 };
 
 /**
  * @pattern [a-zA-Z0-9_-~:]+
- * @type string
  */
 export type OrganizationID = string;
 
@@ -103,46 +92,38 @@ export type OrganizationStatusUsageTierEnum =
 export type OrganizationStatus = {
   /**
    * @description Indicates whether the organization is active, it's computed as `!disabled_by_admin AND billing_status == 'ok'`
-   * @type string
    */
   status: OrganizationStatusStatusEnum;
   /**
    * @description Indicates if the organization has been disabled by an admin
-   * @type boolean
    */
   disabled_by_admin: boolean;
   /**
    * @description Reason for the current admin status
-   * @type string | undefined
    */
   admin_reason?: string | undefined;
   /**
    * @description Indicates the status of the organization from a billing perspective
-   * @type string
    */
   billing_status: OrganizationStatusBillingStatusEnum;
   /**
    * @description Reason for the current billing status
-   * @type string | undefined
    */
   billing_reason?: string | undefined;
   /**
    * @description Usage tier of the organization. t1 is the default for new organizations, t2 is assigned when a valid payment method is on file.
-   * @type string
    */
   usage_tier: OrganizationStatusUsageTierEnum;
   /**
    * @description Timestamp of the last update to the organization's status
    *
    * Format: `date-time`
-   * @type string
    */
   last_updated: string;
   /**
    * @description Timestamp when the organization was created
    *
    * Format: `date-time`
-   * @type string | undefined
    */
   created_at?: string | undefined;
 };
@@ -156,29 +137,25 @@ export type OrganizationMarketplaceProvider =
 
 /**
  * @description Organization details including ID and name
- * @type object
  */
 export type Organization = {
   /**
    * @description Unique identifier for the organization
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   id: OrganizationID;
   /**
    * @description Human-readable name of the organization
-   * @type string
    */
   name: string;
   /**
    * @description Current status of the organization
-   * @type object
    */
   status: OrganizationStatus;
   /**
    * @description Marketplace provider for this organization (e.g. "aws"), if billed through a marketplace
    */
-  marketplace?: (OrganizationMarketplaceProvider | (null | null)) | undefined;
+  marketplace?: (OrganizationMarketplaceProvider | null) | undefined;
 };
 
 export const organizationRoleName = {
@@ -193,12 +170,10 @@ export type CreateOrganizationInvitationRequest = {
    * @description Email address of the user to invite
    *
    * Format: `email`
-   * @type string
    */
   email: string;
   /**
    * @description Role the user holds once they accept the invitation. Optional; when omitted, the least privileged role offered applies
-   * @type string | undefined
    */
   role?: OrganizationRoleName | undefined;
 };
@@ -214,54 +189,45 @@ export type OrganizationInvitationStatusEnum =
 export type OrganizationInvitation = {
   /**
    * @description Unique identifier for the invitation
-   * @type string
    */
   id: string;
   /**
    * @description ID of the organization the invitation is for
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organization_id: OrganizationID;
   /**
    * @description Email address of the invited user
    *
    * Format: `email`
-   * @type string
    */
   email: string;
   /**
    * @description First name of the invited user
-   * @type string | undefined
    */
   first_name?: (string | null) | undefined;
   /**
    * @description Last name of the invited user
-   * @type string | undefined
    */
   last_name?: (string | null) | undefined;
   /**
    * @description Timestamp when the invitation was created
    *
    * Format: `date-time`
-   * @type string
    */
   created_at: string;
   /**
    * @description Timestamp when the invitation expires
    *
    * Format: `date-time`
-   * @type string
    */
   expires_at: string;
   /**
    * @description Current status of the invitation
-   * @type string
    */
   status: OrganizationInvitationStatusEnum;
   /**
    * @description Role the user holds once they accept the invitation
-   * @type string
    */
   role: OrganizationRoleName;
 };
@@ -299,28 +265,24 @@ export type BillingCredit = {
    * @description Remaining credit balance.
    *
    * Format: `double`
-   * @type number
    */
   balance: number;
   /**
    * @description Date when the credit becomes usable.
    *
    * Format: `date-time`
-   * @type string
    */
   effective_date: string;
   /**
    * @description Date when the credit expires, or null for credits that do not expire.
    *
    * Format: `date-time`
-   * @type string
    */
   expiry_date: string | null;
   /**
    * @description Initial credit balance before any usage.
    *
    * Format: `double`
-   * @type number
    */
   maximum_initial_balance: number;
   status: BillingCreditStatusEnum;
@@ -330,46 +292,38 @@ export type BillingCreditDetails = {
   /**
    * @description
    * Format: `double`
-   * @type number
    */
   total_lifetime_credits: number;
   /**
    * @description
    * Format: `date-time`
-   * @type string
    */
   last_expiry: string | null;
   /**
    * @description
    * Format: `date-time`
-   * @type string
    */
   last_expiry_with_balance: string | null;
   /**
    * @description Credits with active status, a reached effective date, positive balance, and no past expiry.
-   * @type array
    */
   active_credits: BillingCredit[];
   /**
    * @description
    * Format: `date-time`
-   * @type string
    */
   last_active_credit_expiry: string | null;
   /**
    * @description
    * Format: `double`
-   * @type number
    */
   total_active_credits: number;
   /**
    * @description Days until the last active credit expiry, or null when there is no future active credit expiry.
-   * @type integer
    */
   days_until_last_active_credit_expiry: number | null;
   /**
    * @description Days until the last positive-balance credit expiry, or null when there is no future positive-balance credit expiry.
-   * @type integer
    */
   days_until_last_expiry_with_balance: number | null;
 };
@@ -378,28 +332,25 @@ export type BillingCustomerResponse = {
   /**
    * @description
    * Format: `email`
-   * @type string
    */
   billing_email: string;
   /**
    * @description Marketplace provider for this organization (e.g. "aws"), if billed through a marketplace
    */
-  marketplace: OrganizationMarketplaceProvider | (null | null);
+  marketplace: OrganizationMarketplaceProvider | null;
   /**
    * @description Read-only collection method configured for the organization.
-   * @type string
    */
   collection_method: BillingCollectionMethod;
   can_collect_payment: boolean;
   /**
    * @description True when the customer has a valid Stripe default card payment method.
-   * @type boolean
    */
   has_payment_method: boolean;
   /**
    * @description The Stripe default card payment method, when one is configured and retrievable.
    */
-  default_payment_method: BillingPaymentMethod | (null | null);
+  default_payment_method: BillingPaymentMethod | null;
   credits: BillingCredit[];
   credit_details: BillingCreditDetails;
 };
@@ -408,7 +359,6 @@ export type UpdateBillingCustomerRequest = {
   /**
    * @description
    * Format: `email`
-   * @type string
    */
   billing_email: string;
 };
@@ -430,14 +380,12 @@ export type BillingInvoice = {
    * @description Decimal amount due.
    *
    * Format: `double`
-   * @type number
    */
   amount_due: number;
   currency: string;
   /**
    * @description
    * Format: `date-time`
-   * @type string
    */
   invoice_date: string;
   status: BillingInvoiceStatusEnum;
@@ -458,41 +406,35 @@ export type BillingUpcomingInvoiceResponse = {
   /**
    * @description
    * Format: `date-time`
-   * @type string
    */
   created_at: string;
   /**
    * @description Decimal amount due.
    *
    * Format: `double`
-   * @type number
    */
   amount_due: number;
   currency: string;
   /**
    * @description
    * Format: `date-time`
-   * @type string
    */
   target_date: string;
   /**
    * @description Decimal subtotal.
    *
    * Format: `double`
-   * @type number
    */
   subtotal: number;
   /**
    * @description Decimal total.
    *
    * Format: `double`
-   * @type number
    */
   total: number;
   /**
    * @description
    * Format: `uri`
-   * @type string
    */
   hosted_invoice_url: string | null;
 };
@@ -502,7 +444,6 @@ export type BillingCheckoutSessionResponse = {
    * @description Stripe checkout session URL
    *
    * Format: `uri`
-   * @type string
    */
   url: string;
 };
@@ -512,7 +453,6 @@ export type BillingPaymentMethodSessionResponse = {
    * @description Stripe payment method session URL
    *
    * Format: `uri`
-   * @type string
    */
   url: string;
 };
@@ -526,37 +466,30 @@ export type MarketplaceRegistrationProvider =
 
 /**
  * @description Request to register with a cloud marketplace
- * @type object
  */
 export type MarketplaceRegisterRequest = {
   /**
    * @description The cloud marketplace provider
-   * @type string
    */
   marketplace: MarketplaceRegistrationProvider;
   /**
    * @description Company name for the marketplace registration
-   * @type string
    */
   company_name: string;
   /**
    * @description AWS-specific marketplace details
-   * @type object
    */
   aws: {
     /**
      * @description AWS Marketplace customer ID
-     * @type string
      */
     customer_id: string;
     /**
      * @description AWS Marketplace product ID
-     * @type string
      */
     product_id: string;
     /**
      * @description AWS account ID
-     * @type string
      */
     account_id: string;
   };
@@ -568,22 +501,18 @@ export type CreateAPIKeyRequest = {
    * @description Expiration date for the API key, null for no expiry
    *
    * Format: `date-time`
-   * @type string | undefined
    */
   expiry?: (string | null) | undefined;
   /**
    * @description Optional scopes assigned to the API key
-   * @type array | undefined
    */
   scopes?: string[] | undefined;
   /**
    * @description Limit access to these projects
-   * @type array | undefined
    */
   projects?: string[] | undefined;
   /**
    * @description Limit access to these branches
-   * @type array | undefined
    */
   branches?: string[] | undefined;
 };
@@ -595,42 +524,35 @@ export type APIKeyPreview = {
   scopes: string[];
   /**
    * @description Projects this API key has access to
-   * @type array
    */
   projects: string[];
   /**
    * @description Branches this API key has access to
-   * @type array
    */
   branches: string[];
   /**
    * @description
    * Format: `date-time`
-   * @type string
    */
   created_at: string;
   /**
    * @description Date when the API key expires (null if no expiry)
    *
    * Format: `date-time`
-   * @type string
    */
   expiry: string | null;
   /**
    * @description Timestamp of the last time the key was used (null if never)
    *
    * Format: `date-time`
-   * @type string
    */
   last_used: string | null;
   /**
    * @description ID of the user that created this API key
-   * @type string | undefined
    */
   created_by?: (string | null) | undefined;
   /**
    * @description ID of the API key that created this API key
-   * @type string | undefined
    */
   created_by_key?: (string | null) | undefined;
 };
@@ -642,88 +564,73 @@ export type FullAPIKey = {
   scopes: string[];
   /**
    * @description Projects this API key has access to
-   * @type array
    */
   projects: string[];
   /**
    * @description Branches this API key has access to
-   * @type array
    */
   branches: string[];
   /**
    * @description
    * Format: `date-time`
-   * @type string
    */
   created_at: string;
   /**
    * @description Date when the API key expires (null if no expiry)
    *
    * Format: `date-time`
-   * @type string
    */
   expiry: string | null;
   /**
    * @description Timestamp of the last time the key was used (null if never)
    *
    * Format: `date-time`
-   * @type string
    */
   last_used: string | null;
   /**
    * @description The actual API key token
-   * @type string
    */
   token: string;
   /**
    * @description ID of the user that created this API key
-   * @type string | undefined
    */
   created_by?: (string | null) | undefined;
   /**
    * @description ID of the API key that created this API key
-   * @type string | undefined
    */
   created_by_key?: (string | null) | undefined;
 };
 
 /**
  * @description Membership limits for an organization
- * @type object
  */
 export type OrganizationMembershipLimits = {
   /**
    * @description Maximum number of members allowed in the organization
    * @minimum 1
-   * @type integer
    */
   maxMembers: number;
   /**
    * @description Maximum number of pending invitations allowed at once
    * @minimum 1
-   * @type integer
    */
   maxInvites: number;
 };
 
 /**
  * @description A role that can be held by a member of an organization
- * @type object
  */
 export type OrganizationRole = {
   /**
    * @description Stable identifier for the role
-   * @type string
    */
   id: OrganizationRoleName;
   /**
    * @description Human-readable name of the role
-   * @type string
    */
   name: string;
   /**
    * @description What the role allows
-   * @type string
    */
   description: string;
 };
@@ -734,19 +641,16 @@ export type OrganizationRole = {
 export type OrganizationMember = UserWithID & {
   /**
    * @description The roles a member of an organization can hold
-   * @type string
    */
   role: OrganizationRoleName;
 };
 
 /**
  * @description Request payload for setting the role of an organization member
- * @type object
  */
 export type SetOrganizationMemberRoleRequest = {
   /**
    * @description The roles a member of an organization can hold
-   * @type string
    */
   role: OrganizationRoleName;
 };
@@ -762,205 +666,170 @@ export type OrganizationSSOProviderType =
 
 /**
  * @description An identity provider serving one of the organization's verified domains. The client secret is write-only and is never returned.
- * @type object
  */
 export type OrganizationSSOProvider = {
   /**
    * @description Stable identifier for this provider, used in its own endpoints.
-   * @type string
    */
   alias: string;
   /**
    * @description Which identity provider this is. `google` pins the login to a Google Workspace domain and `microsoft` to a single Entra tenant, taken from the issuer; `oidc` is the fallback for anything else that speaks OpenID Connect.
-   * @type string
    */
   type: OrganizationSSOProviderType;
   /**
    * @description Name members see for this provider when signing in.
-   * @type string
    */
   display_name: string;
   /**
    * @description The verified email domain this provider serves. Empty while the domain is not verified.
-   * @type string
    */
   domain: string;
   /**
    * @description Whether members on this domain are sent to this provider automatically, leaving no other way in. Registering a provider does not set this; it is enabled separately.
-   * @type boolean
    */
   enforced: boolean;
   /**
    * @description OIDC issuer URL, without the /.well-known suffix.
    *
    * Format: `uri`
-   * @type string | undefined
    */
   issuer?: string | undefined;
   /**
    * @description OAuth client ID the organization registered with the provider.
-   * @type string
    */
   client_id: string;
 };
 
 /**
  * @description The DNS TXT record that proves an organization controls a domain
- * @type object
  */
 export type OrganizationSSODomainVerification = {
   /**
    * @description Name to create the record at
-   * @type string
    */
   record_name: string;
   /**
    * @description DNS record type
-   * @type string
    */
   record_type: string;
   /**
    * @description Value the record must hold
-   * @type string
    */
   record_value: string;
 };
 
 /**
  * @description An email domain claimed by an organization for SSO
- * @type object
  */
 export type OrganizationSSODomain = {
   /**
    * @description The claimed email domain
-   * @type string
    */
   domain: string;
   /**
    * @description The alias an identity provider on this domain will be given. Derived from the organization and the domain, so it is known before the provider exists, which is what lets a client show the redirect URI to register with the provider up front.
-   * @type string
    */
   provider_alias: string;
   /**
    * @description Whether control of the domain has been proven through DNS
-   * @type boolean
    */
   verified: boolean;
   /**
    * @description The DNS record that proves control of the domain. It must stay published while the domain is verified.
    */
-  verification?: (OrganizationSSODomainVerification | (null | null)) | undefined;
+  verification?: (OrganizationSSODomainVerification | null) | undefined;
   /**
    * @description When the daily recheck first found the record missing from a verified domain.
    *
    * Format: `date-time`
-   * @type string | undefined
    */
   missing_since?: (string | null) | undefined;
   /**
    * @description When the domain stops being verified if the record is still missing.
    *
    * Format: `date-time`
-   * @type string | undefined
    */
   revokes_at?: (string | null) | undefined;
 };
 
 /**
  * @description An organization's single sign-on setup, as one identity provider per verified email domain.
- * @type object
  */
 export type OrganizationSSO = {
   /**
    * @description Identity providers registered for this organization, at most one per verified domain.
-   * @type array
    */
   providers: OrganizationSSOProvider[];
   /**
    * @description Email domains claimed for this organization, verified and pending.
-   * @type array
    */
   domains: OrganizationSSODomain[];
 };
 
 /**
  * @description Whether members on a provider's domain must sign in through it.
- * @type object
  */
 export type OrganizationSSOEnforcement = {
   /**
    * @description Enable to send every address on the domain to this provider. Disable to let members sign in however they could before.
-   * @type boolean
    */
   enforced: boolean;
 };
 
 /**
  * @description Request payload for registering an identity provider for a verified domain
- * @type object
  */
 export type CreateOrganizationSSOProviderRequest = {
   /**
    * @description Which identity provider this is. `google` pins the login to a Google Workspace domain and `microsoft` to a single Entra tenant, taken from the issuer; `oidc` is the fallback for anything else that speaks OpenID Connect.
-   * @type string
    */
   type: OrganizationSSOProviderType;
   /**
    * @description The verified email domain this provider will serve.
-   * @type string
    */
   domain: string;
   /**
    * @description OIDC issuer URL. Required for `oidc`, and for `microsoft` where it names the Entra tenant; ignored for `google`. Must be https, and must serve a /.well-known/openid-configuration document naming itself as the issuer.
    *
    * Format: `uri`
-   * @type string | undefined
    */
   issuer?: string | undefined;
   /**
    * @description OAuth client ID the organization registered with the provider
-   * @type string
    */
   client_id: string;
   /**
    * @description OAuth client secret. Write-only: it is stored in Keycloak and is never returned by this API.
-   * @type string
    */
   client_secret: string;
 };
 
 /**
  * @description Request payload for replacing an identity provider's credentials
- * @type object
  */
 export type UpdateOrganizationSSOProviderRequest = {
   /**
    * @description OIDC issuer URL. Required for `oidc`, and for `microsoft` where it names the Entra tenant; ignored for `google`.
    *
    * Format: `uri`
-   * @type string | undefined
    */
   issuer?: string | undefined;
   /**
    * @description OAuth client ID the organization registered with the provider
-   * @type string
    */
   client_id: string;
   /**
    * @description OAuth client secret. Write-only: it is stored in Keycloak and is never returned by this API.
-   * @type string
    */
   client_secret: string;
 };
 
 /**
  * @description Request payload for claiming an email domain for SSO
- * @type object
  */
 export type ClaimOrganizationSSODomainRequest = {
   /**
    * @description Bare email domain to claim, for example acme.com.
-   * @type string
    */
   domain: string;
 };
@@ -976,61 +845,50 @@ export type EndpointType = (typeof endpointType)[keyof typeof endpointType];
 
 /**
  * @description A single query within a batch request.
- * @type object
  */
 export type QueryItem = {
   /**
    * @description SQL query to execute.
-   * @type string
    */
   query: string;
   /**
    * @description Positional parameters for the query.
-   * @type array | undefined
    */
   params?: unknown[] | undefined;
   /**
    * @description Override array mode for this individual query.
-   * @type boolean | undefined
    */
   arrayMode?: boolean | undefined;
 };
 
 /**
  * @description SQL query request. Provide either `query` for a single query or `queries` for a batch.
- * @type object
  */
 export type SQLRequest = {
   /**
    * @description SQL query to execute (single query mode).
-   * @type string | undefined
    */
   query?: string | undefined;
   /**
    * @description Positional parameters for the query (`$1`, `$2`, ...).
-   * @type array | undefined
    */
   params?: unknown[] | undefined;
   /**
    * @description Array of queries for batch execution within a single transaction.
-   * @type array | undefined
    */
   queries?: QueryItem[] | undefined;
   /**
    * @description Override array mode for this query (single query mode only).
-   * @type boolean | undefined
    */
   arrayMode?: boolean | undefined;
 };
 
 /**
  * @description PostgreSQL column metadata from the row description message.
- * @type object
  */
 export type FieldDefinition = {
   /**
    * @description Column name.
-   * @type string
    */
   name: string;
   /**
@@ -1039,7 +897,6 @@ export type FieldDefinition = {
    * Format: `int64`
    * @minimum 0
    * @maximum 4294967295
-   * @type integer
    */
   tableID: number;
   /**
@@ -1048,7 +905,6 @@ export type FieldDefinition = {
    * Format: `int32`
    * @minimum -32768
    * @maximum 32767
-   * @type integer
    */
   columnID: number;
   /**
@@ -1057,7 +913,6 @@ export type FieldDefinition = {
    * Format: `int64`
    * @minimum 0
    * @maximum 4294967295
-   * @type integer
    */
   dataTypeID: number;
   /**
@@ -1066,155 +921,126 @@ export type FieldDefinition = {
    * Format: `int32`
    * @minimum -32768
    * @maximum 32767
-   * @type integer
    */
   dataTypeSize: number;
   /**
    * @description Type-specific modifier (e.g. precision/scale for numeric types).
    *
    * Format: `int32`
-   * @type integer
    */
   dataTypeModifier: number;
   /**
    * @description Data format (`text` or `binary`).
-   * @type string
    */
   format: string;
 };
 
 /**
  * @description Result of a single SQL query execution.
- * @type object
  */
 export type QueryResult = {
   /**
    * @description Column metadata for the result set.
-   * @type array
    */
   fields: FieldDefinition[];
   /**
    * @description PostgreSQL command tag (e.g. `SELECT`, `INSERT`, `UPDATE`, `DELETE`).
-   * @type string
    */
   command: string;
   /**
    * @description Number of rows affected by the command.
-   * @type integer
    */
   rowCount: number | null;
   /**
    * @description Result rows. Each row is an object (column-name keys) or an array (when array mode is enabled).
-   * @type array
    */
   rows: unknown[];
   /**
    * @description Whether rows are returned as arrays (`true`) or objects (`false`).
-   * @type boolean
    */
   rowAsArray: boolean;
 };
 
 /**
  * @description Response for a batch query execution.
- * @type object
  */
 export type BatchResponse = {
   /**
    * @description Results for each query in the batch, in order.
-   * @type array
    */
   results: QueryResult[];
 };
 
 /**
  * @description Error response with PostgreSQL error fields.
- * @type object
  */
 export type ErrorResponse = {
   /**
    * @description Human-readable error message.
-   * @type string
    */
   message: string;
   /**
    * @description PostgreSQL error code (SQLSTATE) or application error code.
-   * @type string | undefined
    */
   code?: string | undefined;
   /**
    * @description PostgreSQL error severity (e.g. `ERROR`, `FATAL`).
-   * @type string | undefined
    */
   severity?: string | undefined;
   /**
    * @description Optional detail message.
-   * @type string | undefined
    */
   detail?: string | undefined;
   /**
    * @description Optional hint for resolving the error.
-   * @type string | undefined
    */
   hint?: string | undefined;
   /**
    * @description Character position in the query where the error occurred.
-   * @type string | undefined
    */
   position?: string | undefined;
   /**
    * @description Position in an internally-generated query.
-   * @type string | undefined
    */
   internalPosition?: string | undefined;
   /**
    * @description Text of the internally-generated query.
-   * @type string | undefined
    */
   internalQuery?: string | undefined;
   /**
    * @description Context in which the error occurred.
-   * @type string | undefined
    */
   where?: string | undefined;
   /**
    * @description Schema name related to the error.
-   * @type string | undefined
    */
   schema?: string | undefined;
   /**
    * @description Table name related to the error.
-   * @type string | undefined
    */
   table?: string | undefined;
   /**
    * @description Column name related to the error.
-   * @type string | undefined
    */
   column?: string | undefined;
   /**
    * @description Data type name related to the error.
-   * @type string | undefined
    */
   dataType?: string | undefined;
   /**
    * @description Constraint name related to the error.
-   * @type string | undefined
    */
   constraint?: string | undefined;
   /**
    * @description Source file where the error was reported (server-side).
-   * @type string | undefined
    */
   file?: string | undefined;
   /**
    * @description Source line where the error was reported (server-side).
-   * @type string | undefined
    */
   line?: string | undefined;
   /**
    * @description Source routine where the error was reported (server-side).
-   * @type string | undefined
    */
   routine?: string | undefined;
 };
@@ -1223,13 +1049,10 @@ export type ErrorResponse = {
  * @description A JSON-RPC 2.0 message. A request carries `id` and `method` and is answered with a
  * response; a notification carries `method` without `id` and is not. The `method` and
  * `params` values are defined by the MCP specification.
- *
- * @type object
  */
 export type JSONRPCMessage = {
   /**
    * @description JSON-RPC protocol version. Always `2.0`.
-   * @type string
    */
   jsonrpc: '2.0';
   /**
@@ -1238,12 +1061,10 @@ export type JSONRPCMessage = {
   id?: (string | number) | undefined;
   /**
    * @description MCP method, such as `initialize`, `tools/list`, or `tools/call`.
-   * @type string
    */
   method: string;
   /**
    * @description Method parameters as defined by the MCP specification.
-   * @type object | undefined
    */
   params?:
     | {
@@ -1254,34 +1075,28 @@ export type JSONRPCMessage = {
 
 /**
  * @description A JSON-RPC 2.0 error. Failures inside a tool are reported in the tool result with `isError`, not here.
- * @type object
  */
 export type JSONRPCError = {
   /**
    * @description JSON-RPC error code.
-   * @type integer
    */
   code: number;
   /**
    * @description Short description of the error.
-   * @type string
    */
   message: string;
   /**
    * @description Additional error detail.
-   * @type unknown | undefined
    */
   data?: unknown | undefined;
 };
 
 /**
  * @description A JSON-RPC 2.0 response. Exactly one of `result` or `error` is present.
- * @type object
  */
 export type JSONRPCResponse = {
   /**
    * @description JSON-RPC protocol version. Always `2.0`.
-   * @type string
    */
   jsonrpc: '2.0';
   /**
@@ -1290,7 +1105,6 @@ export type JSONRPCResponse = {
   id: string | number;
   /**
    * @description Method result as defined by the MCP specification.
-   * @type object | undefined
    */
   result?:
     | {
@@ -1299,88 +1113,74 @@ export type JSONRPCResponse = {
     | undefined;
   /**
    * @description A JSON-RPC 2.0 error. Failures inside a tool are reported in the tool result with `isError`, not here.
-   * @type object | undefined
    */
   error?: JSONRPCError | undefined;
 };
 
 /**
  * @description A GitHub App installation associated with an organization
- * @type object
  */
 export type GithubInstallation = {
   /**
    * @description Unique identifier of the installation record
-   * @type string
    */
   id: string;
   /**
    * @description GitHub App installation ID
    *
    * Format: `int64`
-   * @type integer
    */
   installationId: number;
   /**
    * @description Organization ID this installation belongs to
-   * @type string
    */
   organization: string;
   /**
    * @description Timestamp when the installation was created
    *
    * Format: `date-time`
-   * @type string
    */
   createdAt: string;
   /**
    * @description Timestamp when the installation was last updated
    *
    * Format: `date-time`
-   * @type string
    */
   updatedAt: string;
 };
 
 /**
  * @description A mapping between a GitHub repository and a Xata project
- * @type object
  */
 export type GithubRepository = {
   /**
    * @description Unique identifier of the mapping record
-   * @type string
    */
   id: string;
   /**
    * @description GitHub repository ID
    *
    * Format: `int64`
-   * @type integer
    */
   githubRepositoryID: number;
   /**
    * @description Project ID this mapping is associated with
-   * @type string
    */
   project: string;
   /**
    * @description ID of the root Xata branch mapped to this repository
-   * @type string
    */
   rootBranchId: string;
   /**
    * @description Timestamp when the mapping was created
    *
    * Format: `date-time`
-   * @type string
    */
   createdAt: string;
   /**
    * @description Timestamp when the mapping was last updated
    *
    * Format: `date-time`
-   * @type string
    */
   updatedAt: string;
 };
@@ -1390,7 +1190,6 @@ export type CreateGithubAppInstallationRequest = {
    * @description GitHub App installation ID
    *
    * Format: `int64`
-   * @type integer
    */
   installationId: number;
 };
@@ -1400,7 +1199,6 @@ export type UpdateGithubAppInstallationRequest = {
    * @description GitHub App installation ID
    *
    * Format: `int64`
-   * @type integer
    */
   installationId: number;
 };
@@ -1410,7 +1208,6 @@ export type CreateGithubRepositoryRequest = {
    * @description GitHub repository ID
    *
    * Format: `int64`
-   * @type integer
    */
   githubRepositoryID: number;
 };
@@ -1420,7 +1217,6 @@ export type UpdateGithubRepositoryRequest = {
    * @description GitHub repository ID
    *
    * Format: `int64`
-   * @type integer
    */
   githubRepositoryID: number;
 };
@@ -1435,99 +1231,81 @@ export type ExtensionTypeEnum = (typeof extensionTypeEnum)[keyof typeof extensio
 
 /**
  * @description Details of a postgres extension
- * @type object
  */
 export type Extension = {
   /**
    * @description Extension name
-   * @type string
    */
   name: string;
   /**
    * @description Extension version
-   * @type string
    */
   version: string;
   /**
    * @description Extension description
-   * @type string
    */
   description: string;
   /**
    * @description Documentation URL
-   * @type string
    */
   docs: string;
   /**
    * @description is preload required for the extension or not
-   * @type boolean
    */
   preloadRequired: boolean;
   /**
    * @description type of installation
-   * @type string
    */
   type: ExtensionTypeEnum;
 };
 
 /**
  * @description Details of a postgres image
- * @type object
  */
 export type Image = {
   /**
    * @description Image name
-   * @type string
    */
   name: string;
   /**
    * @description major postgres version
-   * @type string
    */
   majorVersion: string;
   /**
    * @description full postgres version
-   * @type string
    */
   fullVersion: string;
   /**
    * @description region where this instance type is available
-   * @type array | undefined
    */
   region?: string[] | undefined;
 };
 
 /**
  * @description Configuration for scaling branches to zero when not in use
- * @type object
  */
 export type ScaleToZeroConfiguration = {
   /**
    * @description Whether scale to zero is enabled
-   * @type boolean
    */
   enabled: boolean;
   /**
    * @description Duration in minutes after which branches will be hibernated if not accessed
    * @default 30
-   * @type integer
    */
   inactivityPeriodMinutes: number;
 };
 
 /**
  * @description Whether the project branches are configured to scale down to zero when not in use
- * @type object
  */
 export type ProjectScaleToZeroConfiguration = {
   /**
    * @description Configuration for scaling branches to zero when not in use
-   * @type object
    */
   baseBranches: ScaleToZeroConfiguration;
   /**
    * @description Configuration for scaling branches to zero when not in use
-   * @type object
    */
   childBranches: ScaleToZeroConfiguration;
 };
@@ -1537,25 +1315,21 @@ export type CidrEntry = {
    * @description IP address or CIDR block (e.g., "192.168.0.0/24")
    * @minLength 1
    * @maxLength 64
-   * @type string
    */
   cidr: string;
   /**
    * @description Optional label for the CIDR entry
    * @maxLength 100
-   * @type string | undefined
    */
   description?: string | undefined;
 };
 
 /**
  * @description Configuration for IP filtering on project branches
- * @type object
  */
 export type IPFilteringConfiguration = {
   /**
    * @description Whether IP filtering is enabled
-   * @type boolean
    */
   enabled: boolean;
   cidr: CidrEntry[];
@@ -1563,70 +1337,58 @@ export type IPFilteringConfiguration = {
 
 /**
  * @description Configuration details for a project, including its scale to zero settings
- * @type object
  */
 export type ProjectConfiguration = {
   /**
    * @description Whether the project branches are configured to scale down to zero when not in use
-   * @type object
    */
   scaleToZero: ProjectScaleToZeroConfiguration;
   /**
    * @description Configuration for IP filtering on project branches
-   * @type object | undefined
    */
   ipFiltering?: IPFilteringConfiguration | undefined;
 };
 
 /**
  * @description Details of a project including its ID, name, and creation/update timestamps
- * @type object
  */
 export type Project = {
   /**
    * @description Unique identifier for the project
-   * @type string
    */
   id: string;
   /**
    * @description Human-readable name of the project
-   * @type string
    */
   name: string;
   /**
    * @description Timestamp when the project was created
    *
    * Format: `date-time`
-   * @type string
    */
   createdAt: string;
   /**
    * @description Timestamp when the project was last updated
    *
    * Format: `date-time`
-   * @type string
    */
   updatedAt: string;
   /**
    * @description Configuration details for a project, including its scale to zero settings
-   * @type object
    */
   configuration: ProjectConfiguration;
 };
 
 /**
  * @description Partial configuration update for a project
- * @type object
  */
 export type UpdateProjectConfiguration = {
   /**
    * @description Whether the project branches are configured to scale down to zero when not in use
-   * @type object | undefined
    */
   scaleToZero?: ProjectScaleToZeroConfiguration | undefined;
   /**
    * @description Configuration for IP filtering on project branches
-   * @type object | undefined
    */
   ipFiltering?: IPFilteringConfiguration | undefined;
 };
@@ -1635,19 +1397,16 @@ export type BranchFromParent = {
   mode: 'inherit';
   /**
    * @description If present, the branch will inherit the parent branch configuration and data
-   * @type string
    */
   parentID: string;
 };
 
 /**
  * @description Configuration details for a database cluster backing a branch
- * @type object
  */
 export type ClusterConfiguration = {
   /**
    * @description Geographic region where the cluster will be deployed
-   * @type string
    */
   region: string;
   /**
@@ -1655,17 +1414,14 @@ export type ClusterConfiguration = {
    *
    * Format: `int32`
    * @maximum 250
-   * @type integer | undefined
    */
   storage?: number | undefined;
   /**
    * @description The instance type according to the xata instance types available
-   * @type string
    */
   instanceType: string;
   /**
    * @description PostgreSQL image to use for the database instances
-   * @type string
    */
   image: string;
   /**
@@ -1674,12 +1430,10 @@ export type ClusterConfiguration = {
    * Format: `int32`
    * @minimum 0
    * @maximum 4
-   * @type integer
    */
   replicas: number;
   /**
    * @description Arbitrary PostgreSQL configuration parameters for the cluster
-   * @type object | undefined
    */
   postgresConfigurationParameters?:
     | {
@@ -1688,7 +1442,6 @@ export type ClusterConfiguration = {
     | undefined;
   /**
    * @description List of PostgreSQL extensions and libraries to preload
-   * @type array | undefined
    */
   preloadLibraries?: string[] | undefined;
 };
@@ -1697,125 +1450,103 @@ export type BranchFromConfiguration = {
   mode: 'custom';
   /**
    * @description Configuration details for a database cluster backing a branch
-   * @type object
    */
   configuration: ClusterConfiguration;
 };
 
 /**
  * @description Basic metadata about a branch, used in response to create/update operations
- * @type object
  */
 export type BranchShortMetadata = {
   /**
    * @description Unique identifier for the branch
-   * @type string
    */
   id: string;
   /**
    * @description Human-readable name of the branch
-   * @type string
    */
   name: string;
   /**
    * @description Optional description of the branch purpose or contents
-   * @type string | undefined
    */
   description?: string | undefined;
   /**
    * @description Timestamp when the branch was created
    *
    * Format: `date-time`
-   * @type string
    */
   createdAt: string;
   /**
    * @description Timestamp when the branch was last updated
    *
    * Format: `date-time`
-   * @type string
    */
   updatedAt: string;
   /**
    * @description Identifier of the parent branch if this is a derived branch, null otherwise
-   * @type string | undefined
    */
   parentID?: (string | null) | undefined;
   /**
    * @description Deprecated: retrieve the connection string from the branch credentials endpoint (GET .../branches/{branchID}/credentials) instead. The hostname in this connection string carries a -deprecated marker in its first DNS label.
    * @deprecated
-   * @type string | undefined
    */
   connectionString?: (string | null) | undefined;
   /**
    * @description Geographic region where the branch is deployed
-   * @type string
    */
   region: string;
   /**
    * @description Whether the branch allows public access without authentication
-   * @type boolean
    */
   publicAccess: boolean;
   /**
    * @description Whether backups are enabled for the newly created branch. Only set in responses to branch creation.
-   * @type boolean | undefined
    */
   backupsEnabled?: boolean | undefined;
 };
 
 /**
  * @description Metadata about a branch used when listing branches in a project
- * @type object
  */
 export type BranchListMetadata = {
   /**
    * @description Unique identifier for the branch
-   * @type string
    */
   id: string;
   /**
    * @description Human-readable name of the branch
-   * @type string
    */
   name: string;
   /**
    * @description Optional description of the branch purpose or contents
-   * @type string | undefined
    */
   description?: string | undefined;
   /**
    * @description Timestamp when the branch was created
    *
    * Format: `date-time`
-   * @type string
    */
   createdAt: string;
   /**
    * @description Timestamp when the branch was last updated
    *
    * Format: `date-time`
-   * @type string
    */
   updatedAt: string;
   /**
    * @description Identifier of the parent branch if this is a derived branch, null otherwise
-   * @type string | undefined
    */
   parentID?: (string | null) | undefined;
   /**
    * @description Geographic region where the branch is deployed
-   * @type string
    */
   region: string;
   /**
    * @description Whether the branch allows public access without authentication
-   * @type boolean
    */
   publicAccess: boolean;
   /**
    * @description Whether the branch's region supports backups. A branch can still have backups disabled; see the branch details for its actual state.
-   * @type boolean
    */
   backupsEnabled: boolean;
 };
@@ -1833,49 +1564,40 @@ export type ClusterLifecycleStateEnum = (typeof clusterLifecycleStateEnum)[keyof
 /**
  * @description Information about the current lifecycle state of a database cluster
  * @deprecated
- * @type object
  */
 export type ClusterLifecycle = {
   /**
    * @description Current operational state of the cluster (ready, creating, updating, etc.)
-   * @type string
    */
   state: ClusterLifecycleStateEnum;
   /**
    * @description Reason for the current lifecycle state, especially useful for non-ready states
-   * @type string | undefined
    */
   reason?: string | undefined;
   /**
    * @description Current phase within the lifecycle process
-   * @type string
    */
   phase: string;
 };
 
 /**
  * @description Status information about an individual database instance within a cluster
- * @type object
  */
 export type InstanceStatus = {
   /**
    * @description Unique identifier for the database instance
-   * @type string
    */
   id: string;
   /**
    * @description Current operational status of the instance
-   * @type string
    */
   status: string;
   /**
    * @description Indicates if this instance is currently the primary (write) instance
-   * @type boolean
    */
   primary: boolean;
   /**
    * @description Indicates if this instance is the target primary during a failover operation
-   * @type boolean
    */
   targetPrimary: boolean;
 };
@@ -1892,55 +1614,46 @@ export type BranchStatusStatusTypeEnum = (typeof branchStatusStatusTypeEnum)[key
 
 /**
  * @description Detailed status information about a branch and its underlying database cluster
- * @type object
  */
 export type BranchStatus = {
   /**
    * @description Status indicator for the branch according to CNPG
-   * @type string
    */
   status: string;
   /**
    * @description Type of status of the branch
-   * @type string
    */
   statusType: BranchStatusStatusTypeEnum;
   /**
    * @description Human-readable message explaining the current status
    * @deprecated
-   * @type string | undefined
    */
   message?: string | undefined;
   /**
    * @description Information about the current lifecycle state of a database cluster
    * @deprecated
-   * @type object | undefined
    */
   lifecycle?: ClusterLifecycle | undefined;
   /**
    * @description Total number of database instances in the cluster
    * @minimum 1
    * @maximum 5
-   * @type integer
    */
   instanceCount: number;
   /**
    * @description Number of database instances that are ready and operational
    * @minimum 0
    * @maximum 5
-   * @type integer
    */
   instanceReadyCount: number;
   /**
    * @description Details about each individual database instance in the cluster
-   * @type array
    */
   instances: InstanceStatus[];
 };
 
 /**
  * @description Details about the branch continuous backup configuration
- * @type object
  */
 export type BackupConfiguration = {
   /**
@@ -1950,180 +1663,148 @@ export type BackupConfiguration = {
    * @minimum 2
    * @maximum 35
    * @default 2
-   * @type integer | undefined
    */
   retentionPeriod?: number | undefined;
   /**
    * @description When to take a full backup, in UTC, in the format D:HH:MM. D is * for every day, or 0-6 for one day of the week (0 is Sunday). If it is not set, a random time on Sunday between 02:00 and 05:59 is used.
    * @pattern ^(\*|[0-6]):(0[0-9]|1[0-9]|2[0-3]):([0-5][0-9])$
-   * @type string | undefined
    */
   backupTime?: string | undefined;
 };
 
 /**
  * @description Detailed metadata about a branch, including its status and configuration
- * @type object
  */
 export type BranchMetadata = {
   /**
    * @description Unique identifier for the branch
-   * @type string
    */
   id: string;
   /**
    * @description Human-readable name of the branch
-   * @type string
    */
   name: string;
   /**
    * @description Optional description of the branch purpose or contents
-   * @type string | undefined
    */
   description?: string | undefined;
   /**
    * @description Timestamp when the branch was created
    *
    * Format: `date-time`
-   * @type string
    */
   createdAt: string;
   /**
    * @description Timestamp when the branch was last updated
    *
    * Format: `date-time`
-   * @type string
    */
   updatedAt: string;
   /**
    * @description Identifier of the parent branch if this is a derived branch, null otherwise
-   * @type string | undefined
    */
   parentID?: (string | null) | undefined;
   /**
    * @description Geographic region where the branch is deployed
-   * @type string
    */
   region: string;
   /**
    * @description Detailed status information about a branch and its underlying database cluster
-   * @type object
    */
   status: BranchStatus;
   /**
    * @description Deprecated: retrieve the connection string from the branch credentials endpoint (GET .../branches/{branchID}/credentials) instead. The hostname in this connection string carries a -deprecated marker in its first DNS label.
    * @deprecated
-   * @type string
    */
   connectionString: string | null;
   /**
    * @description Whether the branch allows public access without authentication
-   * @type boolean
    */
   publicAccess: boolean;
   /**
    * @description Whether backups are enabled for this branch
-   * @type boolean
    */
   backupsEnabled: boolean;
   /**
    * @description Configuration for scaling branches to zero when not in use
-   * @type object
    */
   scaleToZero: ScaleToZeroConfiguration;
   /**
    * @description Configuration details for a database cluster backing a branch
-   * @type object
    */
   configuration: ClusterConfiguration;
   /**
    * @description Details about the branch continuous backup configuration
-   * @type object | undefined
    */
   backupConfiguration?: BackupConfiguration | undefined;
 };
 
 /**
  * @description metadata about a continuous backup
- * @type object
  */
 export type BackupMetadata = {
   /**
    * @description unique identifier for the backup
-   * @type string
    */
   id: string;
   /**
    * @description ID of the branch that the backup belongs to
-   * @type string
    */
   branchID: string;
   /**
    * @description The earliest point in time that the branch can be restored to. It is absent until the first backup of the branch completes.
    *
    * Format: `date-time`
-   * @type string | undefined
    */
   earliestRestore?: string | undefined;
   /**
    * @description The latest point in time that the branch is known to be restorable to. It is updated from the archived WAL at most every five minutes, so it can be several minutes behind the current time. It is absent until the first backup of the branch completes.
    *
    * Format: `date-time`
-   * @type string | undefined
    */
   latestRestore?: string | undefined;
   /**
    * @description description of the backup
-   * @type string
    */
   description: string;
 };
 
 /**
  * @description Credentials and connection details for accessing a branch
- * @type object
  */
 export type BranchCredentials = {
   /**
    * @description Username for accessing the branch database
-   * @type string
    */
   username: string;
   /**
    * @description Password for accessing the branch database
-   * @type string
    */
   password: string;
   /**
    * @description Hostname for accessing the branch database
-   * @type string
    */
   hostname: string;
   /**
    * @description Port for accessing the branch database
-   * @type integer
    */
   port: number;
   /**
    * @description Name of the database to connect to
-   * @type string
    */
   dbname: string;
   /**
    * @description Database connection string for accessing this branch. It carries no sslmode parameter, clients choose their own TLS settings.
-   * @type string
    */
   connectionString: string;
 };
 
 /**
  * @description Request to rotate credentials for a branch database user
- * @type object
  */
 export type RotateCredentialsRequest = {
   /**
    * @description Database username to rotate credentials for
-   * @type string
    */
   username: string;
 };
@@ -2149,48 +1830,40 @@ export type BranchCreationDetails = (
 ) & {
   /**
    * @description Human-readable name for the new branch
-   * @type string
    */
   name: string;
   /**
    * @description Optional description for the branch purpose or contents. An empty string is stored as no description.
    * @maxLength 255
    * @pattern ^([a-zA-Z0-9][a-zA-Z0-9\-_./: ]*)?$
-   * @type string | undefined
    */
   description?: string | undefined;
   /**
    * @description Configuration for scaling branches to zero when not in use
-   * @type object | undefined
    */
   scaleToZero?: ScaleToZeroConfiguration | undefined;
   /**
    * @description Details about the branch continuous backup configuration
-   * @type object | undefined
    */
   backupConfiguration?: BackupConfiguration | undefined;
   /**
    * @description The mode used to discriminate between types of branches.
-   * @type string
    */
   mode: BranchCreationDetailsModeEnum;
 };
 
 /**
  * @description Details that can be updated for an existing branch
- * @type object
  */
 export type BranchUpdateDetails = {
   /**
    * @description New name for the branch
-   * @type string | undefined
    */
   name?: string | undefined;
   /**
    * @description New description for the branch. Send an empty string to clear it.
    * @maxLength 255
    * @pattern ^([a-zA-Z0-9][a-zA-Z0-9\-_./: ]*)?$
-   * @type string | undefined
    */
   description?: string | undefined;
   /**
@@ -2199,7 +1872,6 @@ export type BranchUpdateDetails = {
    * Format: `int32`
    * @minimum 0
    * @maximum 4
-   * @type integer | undefined
    */
   replicas?: number | undefined;
   /**
@@ -2207,32 +1879,26 @@ export type BranchUpdateDetails = {
    *
    * Format: `int32`
    * @minimum 1
-   * @type integer | undefined
    */
   storage?: number | undefined;
   /**
    * @description New instance type for the branch
-   * @type string | undefined
    */
   instanceType?: string | undefined;
   /**
    * @description Details about the branch continuous backup configuration
-   * @type object | undefined
    */
   backupConfiguration?: BackupConfiguration | undefined;
   /**
    * @description Enabled when the branch should be hibernated, disabled if it needs to be reactivated.
-   * @type boolean | undefined
    */
   hibernate?: boolean | undefined;
   /**
    * @description Configuration for scaling branches to zero when not in use
-   * @type object | undefined
    */
   scaleToZero?: ScaleToZeroConfiguration | undefined;
   /**
    * @description Arbitrary PostgreSQL configuration parameters for the cluster
-   * @type object | undefined
    */
   postgresConfigurationParameters?:
     | {
@@ -2241,12 +1907,10 @@ export type BranchUpdateDetails = {
     | undefined;
   /**
    * @description List of PostgreSQL extensions and libraries to preload
-   * @type array | undefined
    */
   preloadLibraries?: string[] | undefined;
   /**
    * @description PostgreSQL image to use for the database instances
-   * @type string | undefined
    */
   image?: string | undefined;
 };
@@ -2273,48 +1937,40 @@ export type BranchMetricName = (typeof branchMetricName)[keyof typeof branchMetr
 
 /**
  * @description Full set of resource limits applicable to a project and its branches
- * @type object
  */
 export type EffectiveProjectLimits = {
   /**
    * @description Maximum character length allowed for branch descriptions
    * @minimum 25
-   * @type integer
    */
   maxDescriptionLength: number;
   /**
    * @description Maximum number of branches allowed per project
-   * @type integer
    */
   maxBranchesPerProject: number;
   /**
    * @description Maximum number of database instances allowed per branch
    * @minimum 1
-   * @type integer
    */
   maxInstancesPerBranch: number;
   /**
    * @description Minimum number of database instances required per branch
    * @minimum 1
-   * @type integer
    */
   minInstancesPerBranch: number;
   /**
    * @description Maximum VCPUs (in millicores) allowed per instance; instance types with a higher VCPUsRequest are unavailable
    * @minimum 1
-   * @type integer
    */
   maxAllowedInstanceType: number;
   /**
    * @description Maximum number of branches that can be created in a rolling one-hour window
    * @minimum 1
-   * @type integer
    */
   maxBranchesPerHour: number;
   /**
    * @description Maximum storage in GiB (gigabytes) allowed per branch; 0 means no limit
    * @minimum 0
-   * @type integer
    */
   maxStorageGBPerBranch: number;
 };
@@ -2326,19 +1982,16 @@ export type OrganizationLimits = EffectiveProjectLimits & {
   /**
    * @description Maximum number of projects allowed in the organization
    * @minimum 1
-   * @type integer
    */
   maxProjects: number;
   /**
    * @description Maximum number of projects that can be created in a rolling one-hour window
    * @minimum 1
-   * @type integer
    */
   maxProjectsPerHour: number;
   /**
    * @description Maximum number of active branches allowed across all projects in the organization
    * @minimum 1
-   * @type integer
    */
   maxBranchesPerOrg: number;
 };
@@ -2357,29 +2010,24 @@ export type BranchMetricsRequest = {
    * @description Start time
    *
    * Format: `date-time`
-   * @type string
    */
   start: string;
   /**
    * @description End time
    *
    * Format: `date-time`
-   * @type string
    */
   end: string;
   /**
    * @description List of metric names to query.
-   * @type array
    */
   metrics: BranchMetricName[];
   /**
    * @description List of instance IDs to query
-   * @type array | undefined
    */
   instances?: string[] | undefined;
   /**
    * @description List of aggregations to get, this is how the data-points within the interval are aggregated. Each one will generate a separate time-series per metric in the response.
-   * @type array
    */
   aggregations: BranchMetricsRequestAggregationsEnum[];
 };
@@ -2395,24 +2043,20 @@ export type MetricSeriesAggregationEnum =
 
 /**
  * @description The metric series
- * @type object
  */
 export type MetricSeries = {
   /**
    * @description ID of the instance
-   * @type string
    */
   instanceID: string;
   /**
    * @description The aggregation used to generate this time-series
-   * @type string
    */
   aggregation: MetricSeriesAggregationEnum;
   values: {
     /**
      * @description
      * Format: `date-time`
-     * @type string
      */
     timestamp: string;
     value: number;
@@ -2421,17 +2065,14 @@ export type MetricSeries = {
 
 /**
  * @description Time-series for a single metric.
- * @type object
  */
 export type BranchMetricResult = {
   /**
    * @description Name of the queried metric.
-   * @type string
    */
   metric: string;
   /**
    * @description Unit of the metric (percentage, bytes, ms, etc.)
-   * @type string
    */
   unit: string;
   series: MetricSeries[];
@@ -2439,24 +2080,20 @@ export type BranchMetricResult = {
 
 /**
  * @description A collection of metrics (cpu, memory, disk,...) for each of the instances of a branch
- * @type object
  */
 export type BranchMetrics = {
   /**
    * @description
    * Format: `date-time`
-   * @type string
    */
   start: string;
   /**
    * @description
    * Format: `date-time`
-   * @type string
    */
   end: string;
   /**
    * @description One entry per requested metric, in the order the metrics were requested.
-   * @type array
    */
   results: BranchMetricResult[];
 };
@@ -2482,27 +2119,22 @@ export type LogFilterOpEnum = (typeof logFilterOpEnum)[keyof typeof logFilterOpE
 
 /**
  * @description A single filter on log entries.
- * @type object
  */
 export type LogFilter = {
   /**
    * @description Log attribute to filter on.
-   * @type string
    */
   field: LogFilterFieldEnum;
   /**
    * @description Match operator.
-   * @type string
    */
   op: LogFilterOpEnum;
   /**
    * @description Used with `op: in`.
-   * @type array | undefined
    */
   values?: string[] | undefined;
   /**
    * @description Used with the body operators.
-   * @type string | undefined
    */
   value?: string | undefined;
 };
@@ -2512,31 +2144,26 @@ export type BranchLogsRequest = {
    * @description Start time
    *
    * Format: `date-time`
-   * @type string
    */
   start: string;
   /**
    * @description End time
    *
    * Format: `date-time`
-   * @type string
    */
   end: string;
   /**
    * @description Filters applied to log entries. Multiple filters are combined with AND.
-   * @type array | undefined
    */
   filters?: LogFilter[] | undefined;
   /**
    * @minimum 1
    * @maximum 200
    * @default 100
-   * @type integer | undefined
    */
   limit?: number | undefined;
   /**
    * @description Pagination cursor from a previous response
-   * @type string | undefined
    */
   cursor?: string | undefined;
 };
@@ -2554,44 +2181,37 @@ export type LogEntry = {
   /**
    * @description
    * Format: `date-time`
-   * @type string
    */
   timestamp: string;
   instanceID: string;
   /**
    * @description Log level enumeration
-   * @type string | undefined
    */
   level?: LogLevel | undefined;
   message: string;
   /**
    * @description Name of the PostgreSQL process that emitted the log
-   * @type string | undefined
    */
   process?: string | undefined;
 };
 
 /**
  * @description A collection of logs for each of the instances of a branch
- * @type object
  */
 export type BranchLogs = {
   /**
    * @description
    * Format: `date-time`
-   * @type string
    */
   start: string;
   /**
    * @description
    * Format: `date-time`
-   * @type string
    */
   end: string;
   logs: LogEntry[];
   /**
    * @description Pagination cursor for the next page
-   * @type string
    */
   nextCursor: string | null;
 };
@@ -2619,131 +2239,107 @@ export type PostgresConfigParameterDefaultValueSourceEnum =
 
 /**
  * @description Detailed information about a single PostgreSQL configuration parameter
- * @type object
  */
 export type PostgresConfigParameter = {
   /**
    * @description The name of the PostgreSQL parameter
-   * @type string
    */
   name: string;
   /**
    * @description The data type of the parameter
-   * @type string
    */
   type: PostgresConfigParameterTypeEnum;
   /**
    * @description Human-readable description of what the parameter controls
-   * @type string
    */
   description: string;
   /**
    * @description The section/category this parameter belongs to
-   * @type string
    */
   section: string;
   /**
    * @description Information about the acceptable range of values for this parameter
-   * @type object | undefined
    */
   acceptableRange?:
     | {
         /**
          * @description Minimum allowed value (if applicable)
-         * @type string | undefined
          */
         minValue?: string | undefined;
         /**
          * @description Maximum allowed value (if applicable)
-         * @type string | undefined
          */
         maxValue?: string | undefined;
         /**
          * @description List of allowed enum values (if applicable)
-         * @type array | undefined
          */
         enumValues?: string[] | undefined;
       }
     | undefined;
   /**
    * @description The default value for this parameter
-   * @type string
    */
   defaultValue: string;
   /**
    * @description The source of the default value
-   * @type string
    */
   defaultValueSource: PostgresConfigParameterDefaultValueSourceEnum;
   /**
    * @description The current value of this parameter in the branch
-   * @type string
    */
   currentValue: string;
   /**
    * @description Link to PostgreSQL documentation for this parameter
-   * @type string
    */
   documentationLink: string;
   /**
    * @description Optional recommendation for this parameter (currently empty)
-   * @type string
    */
   recommendation: string;
   /**
    * @description Whether a database restart is required for this parameter change to take effect
-   * @type boolean | undefined
    */
   restartRequired?: boolean | undefined;
 };
 
 /**
  * @description Detailed information about PostgreSQL configuration parameters for a branch
- * @type object
  */
 export type PostgresConfigDetails = {
   /**
    * @description Array of PostgreSQL configuration parameters with detailed information
-   * @type array
    */
   parameters: PostgresConfigParameter[];
 };
 
 /**
  * @description Metadata about a backup, used in request to create a restore. If configuration is not provided, the branch will inherit the source branch configuration.
- * @type object
  */
 export type RestoreDetails = {
   /**
    * @description Human-readable name of the branch
-   * @type string
    */
   name: string;
   /**
    * @description Optional description of the branch purpose or contents
-   * @type string | undefined
    */
   description?: string | undefined;
   /**
    * @description Configuration for scaling branches to zero when not in use
-   * @type object | undefined
    */
   scaleToZero?: ScaleToZeroConfiguration | undefined;
   /**
    * @description Details about the branch continuous backup configuration
-   * @type object | undefined
    */
   backupConfiguration?: BackupConfiguration | undefined;
   /**
    * @description Configuration details for a database cluster backing a branch
-   * @type object | undefined
    */
   configuration?: ClusterConfiguration | undefined;
   /**
    * @description Point in time to restore the source branch to. It must be in the recovery window that getBackup reports, from earliestRestore to latestRestore. If it is not set, the new branch is restored to the end of the archived WAL at the time the restore runs.
    *
    * Format: `date-time`
-   * @type string | undefined
    */
   targetTime?: string | undefined;
 };
@@ -2751,34 +2347,28 @@ export type RestoreDetails = {
 export type InstallationCredentials = {
   /**
    * @description Installation access token that authenticates our outbound Partner API calls to Vercel. Stored encrypted at rest.
-   * @type string
    */
   access_token: string;
   /**
    * @description Token type (e.g. "Bearer").
-   * @type string
    */
   token_type: string;
 };
 
 /**
  * @description The Vercel account/team installing the integration.
- * @type object
  */
 export type InstallationAccount = {
   /**
    * @description Team name (absent for personal accounts).
-   * @type string | undefined
    */
   name?: string | undefined;
   /**
    * @description URL of the account on Vercel.
-   * @type string
    */
   url: string;
   /**
    * @description Contact details for the account.
-   * @type object | undefined
    */
   contact?:
     | {
@@ -2791,12 +2381,10 @@ export type InstallationAccount = {
 export type UpsertInstallationRequest = {
   /**
    * @description Scopes granted to the installation.
-   * @type array
    */
   scopes: string[];
   /**
    * @description Map of policy id to the acceptance timestamp (RFC 3339), e.g. {"toc": "2024-02-28T10:00:00Z"}.
-   * @type object
    */
   acceptedPolicies: {
     [key: string]: string;
@@ -2804,7 +2392,6 @@ export type UpsertInstallationRequest = {
   credentials: InstallationCredentials;
   /**
    * @description The Vercel account/team installing the integration.
-   * @type object
    */
   account: InstallationAccount;
 };
@@ -2812,12 +2399,10 @@ export type UpsertInstallationRequest = {
 export type DeleteInstallationRequest = {
   /**
    * @description Whether to delete the installation's resources along with the installation.
-   * @type boolean | undefined
    */
   cascadeResourceDeletion?: boolean | undefined;
   /**
    * @description The reason for deleting the installation.
-   * @type string | undefined
    */
   reason?: string | undefined;
 };
@@ -2834,44 +2419,36 @@ export type PlanQuoteLine = {
 
 /**
  * @description A Vercel Marketplace billing plan. Billing SKU only; it does not change Xata entitlements.
- * @type object
  */
 export type BillingPlan = {
   /**
    * @description Partner-provided billing plan id.
-   * @type string
    */
   id: string;
   /**
    * @description Plan type: "subscription" or "prepayment".
-   * @type string
    */
   type: string;
   name: string;
   description: string;
   /**
    * @description Plan scope; installation-level plans require enablement on the integration.
-   * @type string | undefined
    */
   scope?: string | undefined;
   /**
    * @description Subscription plans only. false means the plan is completely free.
-   * @type boolean | undefined
    */
   paymentMethodRequired?: boolean | undefined;
   /**
    * @description Subscription + paymentMethodRequired. Amount used to test the payment method; never charged.
-   * @type number | undefined
    */
   preauthorizationAmount?: number | undefined;
   /**
    * @description Subscription + paymentMethodRequired. Amount invoiced immediately at sign-up (decimal USD string).
-   * @type string | undefined
    */
   initialCharge?: string | undefined;
   /**
    * @description Display cost for fixed-cost plans, e.g. "$20.00/month". Omitted for usage-based plans.
-   * @type string | undefined
    */
   cost?: string | undefined;
   details?: PlanDetail[] | undefined;
@@ -2883,7 +2460,6 @@ export type BillingPlan = {
 
 /**
  * @description The billing plans available for a product.
- * @type object
  */
 export type ListBillingPlansResponse = {
   plans: BillingPlan[];
@@ -2891,41 +2467,34 @@ export type ListBillingPlansResponse = {
 
 /**
  * @description Vercel Partner API error envelope.
- * @type object
  */
 export type VercelError = {
   error: {
     /**
      * @description Machine-readable error code (e.g. validation_error, conflict).
-     * @type string
      */
     code: string;
     /**
      * @description Human-readable (system) error message.
-     * @type string
      */
     message: string;
     /**
      * @description User-facing error details, if applicable.
-     * @type object | undefined
      */
     user?:
       | {
           /**
            * @description User-facing error message.
-           * @type string | undefined
            */
           message?: string | undefined;
           /**
            * @description URL to a help article or dashboard page for resolution.
-           * @type string | undefined
            */
           url?: string | undefined;
         }
       | undefined;
     /**
      * @description Offending fields, for validation errors.
-     * @type array | undefined
      */
     fields?:
       | {
@@ -2940,91 +2509,74 @@ export type VercelError = {
  * @description A provisioned Vercel Marketplace resource. Matches Vercel's Partner API
  * "Get Resource" response. Secrets/connection info are returned by Provision
  * Resource, not here.
- *
- * @type object
  */
 export type Resource = {
   /**
    * @description The partner-specific resource id.
-   * @type string
    */
   id: string;
   /**
    * @description The partner-specific product id/slug.
-   * @type string
    */
   productId: string;
   /**
    * @description User-inputted resource name.
-   * @type string
    */
   name: string;
   /**
    * @description User-inputted metadata based on the registered metadata schema.
-   * @type object
    */
   metadata: {
     [key: string]: unknown;
   };
   /**
    * @description Resource lifecycle status. One of Vercel's values: ready, pending, onboarding, suspended, resumed, uninstalled, error.
-   * @type string
    */
   status: string;
 };
 
 /**
  * @description Vercel Provision Resource request body.
- * @type object
  */
 export type ProvisionResourceRequest = {
   /**
    * @description The partner-specific product id/slug.
-   * @type string
    */
   productId: string;
   /**
    * @description User-inputted resource name.
-   * @type string
    */
   name: string;
   /**
    * @description User-inputted metadata based on the registered metadata schema.
-   * @type object
    */
   metadata: {
     [key: string]: unknown;
   };
   /**
    * @description Selected Vercel billing plan id.
-   * @type string
    */
   billingPlanId: string;
   /**
    * @description Partner-provided identifier indicating the source of provisioning.
-   * @type string | undefined
    */
   externalId?: string | undefined;
 };
 
 /**
  * @description A connection secret exposed as an environment variable on connected Vercel projects.
- * @type object
  */
 export type Secret = {
   /**
    * @description Environment variable name.
-   * @type string
    */
   name: string;
   /**
    * @description Default value, used when no per-environment override applies.
-   * @type string
    */
   value: string;
   /**
    * @description Per-environment values that override value for that Vercel environment.
-   * @type object | undefined
    */
   environmentOverrides?:
     | {
@@ -3038,92 +2590,75 @@ export type Secret = {
 /**
  * @description A newly provisioned resource: the Resource fields plus the connection
  * secrets. Provision Resource is the only endpoint that returns secrets.
- *
- * @type object
  */
 export type ProvisionedResource = {
   /**
    * @description The partner-specific resource id.
-   * @type string
    */
   id: string;
   /**
    * @description The partner-specific product id/slug.
-   * @type string
    */
   productId: string;
   /**
    * @description User-inputted resource name.
-   * @type string
    */
   name: string;
   /**
    * @description User-inputted metadata based on the registered metadata schema.
-   * @type object
    */
   metadata: {
     [key: string]: unknown;
   };
   /**
    * @description Resource lifecycle status. One of Vercel's values: ready, pending, onboarding, suspended, resumed, uninstalled, error.
-   * @type string
    */
   status: string;
   /**
    * @description Connection secrets that become environment variables on connected projects.
-   * @type array
    */
   secrets: Secret[];
 };
 
 /**
  * @description Vercel Partner API error envelope.
- * @type object
  */
 export type ResourceError = {
   error: {
     /**
      * @description Machine-readable error code (e.g. validation_error, conflict).
-     * @type string
      */
     code: string;
     /**
      * @description Human-readable (system) error message.
-     * @type string
      */
     message: string;
     /**
      * @description User-facing error details, if applicable.
-     * @type object | undefined
      */
     user?:
       | {
           /**
            * @description User-facing error message.
-           * @type string | undefined
            */
           message?: string | undefined;
           /**
            * @description URL to a help article or dashboard page for resolution.
-           * @type string | undefined
            */
           url?: string | undefined;
         }
       | undefined;
     /**
      * @description Field-level validation errors, for 400 responses.
-     * @type array | undefined
      */
     fields?:
       | {
           /**
            * @description The metadata field the error applies to.
-           * @type string
            */
           key: string;
           /**
            * @description Validation message for this field.
-           * @type string | undefined
            */
           message?: string | undefined;
         }[]
@@ -3134,29 +2669,21 @@ export type ResourceError = {
 export type BadRequestError = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
 
-/**
- * @example {"message":"invalid API key"}
- * @type object
- */
 export type AuthError = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -3164,12 +2691,10 @@ export type AuthError = {
 export type SimpleError = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -3177,12 +2702,10 @@ export type SimpleError = {
 export type GenericError = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -3190,12 +2713,10 @@ export type GenericError = {
 export type AuthorizationError = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the authentication or authorization issue
-   * @type string
    */
   message: string;
 };
@@ -3203,12 +2724,10 @@ export type AuthorizationError = {
 export type PreconditionFailedError = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the precondition failure
-   * @type string
    */
   message: string;
 };
@@ -3216,23 +2735,19 @@ export type PreconditionFailedError = {
 export type GetOrganizationsList200 = {
   /**
    * @description List of organizations the user has access to
-   * @type array
    */
   organizations: {
     /**
      * @description Unique identifier for the organization
      * @pattern [a-zA-Z0-9_-~:]+
-     * @type string
      */
     id: OrganizationID;
     /**
      * @description Human-readable name of the organization
-     * @type string
      */
     name: string;
     /**
      * @description Current status of the organization
-     * @type object
      */
     status: OrganizationStatus;
   }[];
@@ -3241,29 +2756,21 @@ export type GetOrganizationsList200 = {
 export type GetOrganizationsList400 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
 
-/**
- * @example {"message":"invalid API key"}
- * @type object
- */
 export type GetOrganizationsList401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -3271,12 +2778,10 @@ export type GetOrganizationsList401 = {
 export type GetOrganizationsList404 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -3305,36 +2810,27 @@ export type GetOrganizationsListResponse = GetOrganizationsList200;
 
 /**
  * @description Organization details including ID and name
- * @type object
  */
 export type CreateOrganization201 = Organization;
 
 export type CreateOrganization400 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
 
-/**
- * @example {"message":"invalid API key"}
- * @type object
- */
 export type CreateOrganization401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -3342,12 +2838,10 @@ export type CreateOrganization401 = {
 export type CreateOrganization404 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -3356,7 +2850,6 @@ export type CreateOrganization5xx = unknown;
 
 /**
  * @description Request payload for creating a new organization
- * @type object | undefined
  */
 export type CreateOrganizationMutationRequest = CreateOrganizationRequest | undefined;
 
@@ -3384,60 +2877,44 @@ export type GetOrganizationPathParams = {
   /**
    * @description Unique identifier for a specific organization
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organizationID: OrganizationID;
 };
 
 /**
  * @description Organization details including ID and name
- * @type object
  */
 export type GetOrganization200 = Organization;
 
 export type GetOrganization400 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
 
-/**
- * @example {"message":"invalid API key"}
- * @type object
- */
 export type GetOrganization401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
 
-/**
- * @example {"message":"invalid API key"}
- * @type object
- */
 export type GetOrganization403 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -3445,12 +2922,10 @@ export type GetOrganization403 = {
 export type GetOrganization404 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -3482,60 +2957,44 @@ export type UpdateOrganizationPathParams = {
   /**
    * @description Unique identifier for a specific organization
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organizationID: OrganizationID;
 };
 
 /**
  * @description Organization details including ID and name
- * @type object
  */
 export type UpdateOrganization200 = Organization;
 
 export type UpdateOrganization400 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
 
-/**
- * @example {"message":"invalid API key"}
- * @type object
- */
 export type UpdateOrganization401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
 
-/**
- * @example {"message":"invalid API key"}
- * @type object
- */
 export type UpdateOrganization403 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -3543,12 +3002,10 @@ export type UpdateOrganization403 = {
 export type UpdateOrganization404 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -3560,12 +3017,10 @@ export type UpdateOrganizationMutationRequest =
       /**
        * @description Unique identifier for the organization to update
        * @pattern [a-zA-Z0-9_-~:]+
-       * @type string | undefined
        */
       id?: OrganizationID | undefined;
       /**
        * @description New name for the organization
-       * @type string | undefined
        */
       name?: string | undefined;
     }
@@ -3596,7 +3051,6 @@ export type DeleteOrganizationPathParams = {
   /**
    * @description Unique identifier for a specific organization
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organizationID: OrganizationID;
 };
@@ -3606,46 +3060,32 @@ export type DeleteOrganization204 = unknown;
 export type DeleteOrganization400 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
 
-/**
- * @example {"message":"invalid API key"}
- * @type object
- */
 export type DeleteOrganization401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
 
-/**
- * @example {"message":"invalid API key"}
- * @type object
- */
 export type DeleteOrganization403 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -3653,12 +3093,10 @@ export type DeleteOrganization403 = {
 export type DeleteOrganization404 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -3690,7 +3128,6 @@ export type ListOrganizationAPIKeysPathParams = {
   /**
    * @description Unique identifier for a specific organization
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organizationID: OrganizationID;
 };
@@ -3698,7 +3135,6 @@ export type ListOrganizationAPIKeysPathParams = {
 export type ListOrganizationAPIKeys200 = {
   /**
    * @description Array of API keys for the organization
-   * @type array
    */
   keys: APIKeyPreview[];
 };
@@ -3706,46 +3142,32 @@ export type ListOrganizationAPIKeys200 = {
 export type ListOrganizationAPIKeys400 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
 
-/**
- * @example {"message":"invalid API key"}
- * @type object
- */
 export type ListOrganizationAPIKeys401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
 
-/**
- * @example {"message":"invalid API key"}
- * @type object
- */
 export type ListOrganizationAPIKeys403 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -3753,12 +3175,10 @@ export type ListOrganizationAPIKeys403 = {
 export type ListOrganizationAPIKeys404 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -3790,7 +3210,6 @@ export type CreateOrganizationAPIKeyPathParams = {
   /**
    * @description Unique identifier for a specific organization
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organizationID: OrganizationID;
 };
@@ -3824,7 +3243,6 @@ export type DeleteOrganizationAPIKeysPathParams = {
   /**
    * @description Unique identifier for a specific organization
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organizationID: OrganizationID;
 };
@@ -3834,29 +3252,21 @@ export type DeleteOrganizationAPIKeys204 = unknown;
 export type DeleteOrganizationAPIKeys400 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
 
-/**
- * @example {"message":"invalid API key"}
- * @type object
- */
 export type DeleteOrganizationAPIKeys401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -3864,12 +3274,10 @@ export type DeleteOrganizationAPIKeys401 = {
 export type DeleteOrganizationAPIKeys404 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -3877,7 +3285,6 @@ export type DeleteOrganizationAPIKeys404 = {
 export type DeleteOrganizationAPIKeysMutationRequest = {
   /**
    * @description Array of API key IDs to delete
-   * @type array
    */
   ids: string[];
 };
@@ -3905,7 +3312,6 @@ export type ListOrganizationMembersPathParams = {
   /**
    * @description Unique identifier for a specific organization
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organizationID: OrganizationID;
 };
@@ -3934,13 +3340,11 @@ export type RemoveOrganizationMemberPathParams = {
   /**
    * @description Unique identifier for a specific organization
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organizationID: OrganizationID;
   /**
    * @description Unique identifier for a specific user account
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   userID: UserID;
 };
@@ -3950,12 +3354,10 @@ export type RemoveOrganizationMember204 = unknown;
 export type RemoveOrganizationMember400 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -3963,12 +3365,10 @@ export type RemoveOrganizationMember400 = {
 export type RemoveOrganizationMember409 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -3995,7 +3395,6 @@ export type ListOrganizationRolesPathParams = {
   /**
    * @description Unique identifier for a specific organization
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organizationID: OrganizationID;
 };
@@ -4004,36 +3403,24 @@ export type ListOrganizationRoles200 = {
   roles: OrganizationRole[];
 };
 
-/**
- * @example {"message":"invalid API key"}
- * @type object
- */
 export type ListOrganizationRoles401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
 
-/**
- * @example {"message":"invalid API key"}
- * @type object
- */
 export type ListOrganizationRoles403 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -4041,12 +3428,10 @@ export type ListOrganizationRoles403 = {
 export type ListOrganizationRoles404 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -4077,13 +3462,11 @@ export type SetOrganizationMemberRolePathParams = {
   /**
    * @description Unique identifier for a specific organization
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organizationID: OrganizationID;
   /**
    * @description Unique identifier for a specific user account
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   userID: UserID;
 };
@@ -4093,46 +3476,32 @@ export type SetOrganizationMemberRole204 = unknown;
 export type SetOrganizationMemberRole400 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
 
-/**
- * @example {"message":"invalid API key"}
- * @type object
- */
 export type SetOrganizationMemberRole401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
 
-/**
- * @example {"message":"invalid API key"}
- * @type object
- */
 export type SetOrganizationMemberRole403 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -4140,12 +3509,10 @@ export type SetOrganizationMemberRole403 = {
 export type SetOrganizationMemberRole404 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -4153,12 +3520,10 @@ export type SetOrganizationMemberRole404 = {
 export type SetOrganizationMemberRole409 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -4167,7 +3532,6 @@ export type SetOrganizationMemberRole5xx = unknown;
 
 /**
  * @description Request payload for setting the role of an organization member
- * @type object
  */
 export type SetOrganizationMemberRoleMutationRequest = SetOrganizationMemberRoleRequest;
 
@@ -4197,50 +3561,43 @@ export type ListOrganizationInvitationsPathParams = {
   /**
    * @description Unique identifier for a specific organization
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organizationID: OrganizationID;
 };
 
-export const listOrganizationInvitationsStatus = {
+export const listOrganizationInvitationsStatusEnum = {
   pending: 'pending',
   expired: 'expired'
 } as const;
 
-export type ListOrganizationInvitationsStatus =
-  (typeof listOrganizationInvitationsStatus)[keyof typeof listOrganizationInvitationsStatus];
+export type ListOrganizationInvitationsStatusEnum =
+  (typeof listOrganizationInvitationsStatusEnum)[keyof typeof listOrganizationInvitationsStatusEnum];
 
 export type ListOrganizationInvitationsQueryParams = {
   /**
    * @description Filter invitations by status
-   * @type string | undefined
    */
-  status?: ListOrganizationInvitationsStatus | undefined;
+  status?: ListOrganizationInvitationsStatusEnum | undefined;
   /**
    * @description Filter invitations by email address
-   * @type string | undefined
    */
   email?: string | undefined;
   /**
    * @description Filter invitations by first name
-   * @type string | undefined
    */
   first_name?: string | undefined;
   /**
    * @description Filter invitations by last name
-   * @type string | undefined
    */
   last_name?: string | undefined;
   /**
    * @description Search invitations by email or name
-   * @type string | undefined
    */
   search?: string | undefined;
   /**
    * @description Index of the first result to return (0-based offset for pagination)
    * @minimum 0
    * @default 0
-   * @type integer | undefined
    */
   first?: number | undefined;
   /**
@@ -4248,7 +3605,6 @@ export type ListOrganizationInvitationsQueryParams = {
    * @minimum 1
    * @maximum 100
    * @default 100
-   * @type integer | undefined
    */
   max?: number | undefined;
 };
@@ -4260,46 +3616,32 @@ export type ListOrganizationInvitations200 = {
 export type ListOrganizationInvitations400 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
 
-/**
- * @example {"message":"invalid API key"}
- * @type object
- */
 export type ListOrganizationInvitations401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
 
-/**
- * @example {"message":"invalid API key"}
- * @type object
- */
 export type ListOrganizationInvitations403 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -4307,12 +3649,10 @@ export type ListOrganizationInvitations403 = {
 export type ListOrganizationInvitations404 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -4344,7 +3684,6 @@ export type CreateOrganizationInvitationPathParams = {
   /**
    * @description Unique identifier for a specific organization
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organizationID: OrganizationID;
 };
@@ -4354,46 +3693,32 @@ export type CreateOrganizationInvitation201 = unknown;
 export type CreateOrganizationInvitation400 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
 
-/**
- * @example {"message":"invalid API key"}
- * @type object
- */
 export type CreateOrganizationInvitation401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
 
-/**
- * @example {"message":"invalid API key"}
- * @type object
- */
 export type CreateOrganizationInvitation403 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -4401,12 +3726,10 @@ export type CreateOrganizationInvitation403 = {
 export type CreateOrganizationInvitation404 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -4414,12 +3737,10 @@ export type CreateOrganizationInvitation404 = {
 export type CreateOrganizationInvitation409 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -4454,12 +3775,10 @@ export type GetOrganizationInvitationPathParams = {
   /**
    * @description Unique identifier for a specific organization
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organizationID: OrganizationID;
   /**
    * @description Unique identifier for an invitation
-   * @type string
    */
   invitationID: string;
 };
@@ -4469,46 +3788,32 @@ export type GetOrganizationInvitation200 = OrganizationInvitation;
 export type GetOrganizationInvitation400 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
 
-/**
- * @example {"message":"invalid API key"}
- * @type object
- */
 export type GetOrganizationInvitation401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
 
-/**
- * @example {"message":"invalid API key"}
- * @type object
- */
 export type GetOrganizationInvitation403 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -4516,12 +3821,10 @@ export type GetOrganizationInvitation403 = {
 export type GetOrganizationInvitation404 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -4553,12 +3856,10 @@ export type DeleteOrganizationInvitationPathParams = {
   /**
    * @description Unique identifier for a specific organization
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organizationID: OrganizationID;
   /**
    * @description Unique identifier for an invitation
-   * @type string
    */
   invitationID: string;
 };
@@ -4568,46 +3869,32 @@ export type DeleteOrganizationInvitation204 = unknown;
 export type DeleteOrganizationInvitation400 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
 
-/**
- * @example {"message":"invalid API key"}
- * @type object
- */
 export type DeleteOrganizationInvitation401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
 
-/**
- * @example {"message":"invalid API key"}
- * @type object
- */
 export type DeleteOrganizationInvitation403 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -4615,12 +3902,10 @@ export type DeleteOrganizationInvitation403 = {
 export type DeleteOrganizationInvitation404 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -4652,12 +3937,10 @@ export type ResendOrganizationInvitationPathParams = {
   /**
    * @description Unique identifier for a specific organization
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organizationID: OrganizationID;
   /**
    * @description Unique identifier for an invitation
-   * @type string
    */
   invitationID: string;
 };
@@ -4667,46 +3950,32 @@ export type ResendOrganizationInvitation204 = unknown;
 export type ResendOrganizationInvitation400 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
 
-/**
- * @example {"message":"invalid API key"}
- * @type object
- */
 export type ResendOrganizationInvitation401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
 
-/**
- * @example {"message":"invalid API key"}
- * @type object
- */
 export type ResendOrganizationInvitation403 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -4714,12 +3983,10 @@ export type ResendOrganizationInvitation403 = {
 export type ResendOrganizationInvitation404 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -4751,7 +4018,6 @@ export type RequestOrganizationDeletionPathParams = {
   /**
    * @description Unique identifier for a specific organization
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organizationID: OrganizationID;
 };
@@ -4761,46 +4027,32 @@ export type RequestOrganizationDeletion202 = unknown;
 export type RequestOrganizationDeletion400 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
 
-/**
- * @example {"message":"invalid API key"}
- * @type object
- */
 export type RequestOrganizationDeletion401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
 
-/**
- * @example {"message":"invalid API key"}
- * @type object
- */
 export type RequestOrganizationDeletion403 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -4808,12 +4060,10 @@ export type RequestOrganizationDeletion403 = {
 export type RequestOrganizationDeletion409 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -4845,47 +4095,33 @@ export type GetOrganizationMembershipLimitsPathParams = {
   /**
    * @description Unique identifier for a specific organization
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organizationID: OrganizationID;
 };
 
 /**
  * @description Membership limits for an organization
- * @type object
  */
 export type GetOrganizationMembershipLimits200 = OrganizationMembershipLimits;
 
-/**
- * @example {"message":"invalid API key"}
- * @type object
- */
 export type GetOrganizationMembershipLimits401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
 
-/**
- * @example {"message":"invalid API key"}
- * @type object
- */
 export type GetOrganizationMembershipLimits403 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -4915,37 +4151,28 @@ export type GetOrganizationSSOPathParams = {
   /**
    * @description Unique identifier for a specific organization
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organizationID: OrganizationID;
 };
 
 /**
  * @description An organization's single sign-on setup, as one identity provider per verified email domain.
- * @type object
  */
 export type GetOrganizationSSO200 = OrganizationSSO;
 
-/**
- * @example {"message":"invalid API key"}
- * @type object
- */
 export type GetOrganizationSSO401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
 
 /**
  * @description Error response
- * @type object
  */
 export type GetOrganizationSSO403 = AuthErrorResponse;
 
@@ -4974,56 +4201,44 @@ export type ClaimOrganizationSSODomainPathParams = {
   /**
    * @description Unique identifier for a specific organization
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organizationID: OrganizationID;
 };
 
 /**
  * @description An email domain claimed by an organization for SSO
- * @type object
  */
 export type ClaimOrganizationSSODomain201 = OrganizationSSODomain;
 
 export type ClaimOrganizationSSODomain400 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
 
-/**
- * @example {"message":"invalid API key"}
- * @type object
- */
 export type ClaimOrganizationSSODomain401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
 
 /**
  * @description Error response
- * @type object
  */
 export type ClaimOrganizationSSODomain403 = AuthErrorResponse;
 
 /**
  * @description Error response
- * @type object
  */
 export type ClaimOrganizationSSODomain409 = AuthErrorResponse;
 
@@ -5031,7 +4246,6 @@ export type ClaimOrganizationSSODomain5xx = unknown;
 
 /**
  * @description Request payload for claiming an email domain for SSO
- * @type object
  */
 export type ClaimOrganizationSSODomainMutationRequest = ClaimOrganizationSSODomainRequest;
 
@@ -5060,44 +4274,34 @@ export type DeleteOrganizationSSODomainPathParams = {
   /**
    * @description Unique identifier for a specific organization
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organizationID: OrganizationID;
   /**
    * @description Email domain claimed for SSO
-   * @type string
    */
   domain: string;
 };
 
 export type DeleteOrganizationSSODomain204 = unknown;
 
-/**
- * @example {"message":"invalid API key"}
- * @type object
- */
 export type DeleteOrganizationSSODomain401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
 
 /**
  * @description Error response
- * @type object
  */
 export type DeleteOrganizationSSODomain403 = AuthErrorResponse;
 
 /**
  * @description Error response
- * @type object
  */
 export type DeleteOrganizationSSODomain409 = AuthErrorResponse;
 
@@ -5127,54 +4331,42 @@ export type VerifyOrganizationSSODomainPathParams = {
   /**
    * @description Unique identifier for a specific organization
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organizationID: OrganizationID;
   /**
    * @description Email domain claimed for SSO
-   * @type string
    */
   domain: string;
 };
 
 /**
  * @description An email domain claimed by an organization for SSO
- * @type object
  */
 export type VerifyOrganizationSSODomain200 = OrganizationSSODomain;
 
-/**
- * @example {"message":"invalid API key"}
- * @type object
- */
 export type VerifyOrganizationSSODomain401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
 
 /**
  * @description Error response
- * @type object
  */
 export type VerifyOrganizationSSODomain403 = AuthErrorResponse;
 
 /**
  * @description Error response
- * @type object
  */
 export type VerifyOrganizationSSODomain404 = AuthErrorResponse;
 
 /**
  * @description Error response
- * @type object
  */
 export type VerifyOrganizationSSODomain409 = AuthErrorResponse;
 
@@ -5205,56 +4397,44 @@ export type CreateOrganizationSSOProviderPathParams = {
   /**
    * @description Unique identifier for a specific organization
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organizationID: OrganizationID;
 };
 
 /**
  * @description An identity provider serving one of the organization's verified domains. The client secret is write-only and is never returned.
- * @type object
  */
 export type CreateOrganizationSSOProvider201 = OrganizationSSOProvider;
 
 export type CreateOrganizationSSOProvider400 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
 
-/**
- * @example {"message":"invalid API key"}
- * @type object
- */
 export type CreateOrganizationSSOProvider401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
 
 /**
  * @description Error response
- * @type object
  */
 export type CreateOrganizationSSOProvider403 = AuthErrorResponse;
 
 /**
  * @description Error response
- * @type object
  */
 export type CreateOrganizationSSOProvider409 = AuthErrorResponse;
 
@@ -5262,7 +4442,6 @@ export type CreateOrganizationSSOProvider5xx = unknown;
 
 /**
  * @description Request payload for registering an identity provider for a verified domain
- * @type object
  */
 export type CreateOrganizationSSOProviderMutationRequest = CreateOrganizationSSOProviderRequest;
 
@@ -5291,67 +4470,53 @@ export type UpdateOrganizationSSOProviderPathParams = {
   /**
    * @description Unique identifier for a specific organization
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organizationID: OrganizationID;
   /**
    * @description Alias identifying one of the organization's SSO identity providers
-   * @type string
    */
   providerAlias: string;
 };
 
 /**
  * @description An identity provider serving one of the organization's verified domains. The client secret is write-only and is never returned.
- * @type object
  */
 export type UpdateOrganizationSSOProvider200 = OrganizationSSOProvider;
 
 export type UpdateOrganizationSSOProvider400 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
 
-/**
- * @example {"message":"invalid API key"}
- * @type object
- */
 export type UpdateOrganizationSSOProvider401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
 
 /**
  * @description Error response
- * @type object
  */
 export type UpdateOrganizationSSOProvider403 = AuthErrorResponse;
 
 /**
  * @description Error response
- * @type object
  */
 export type UpdateOrganizationSSOProvider404 = AuthErrorResponse;
 
 /**
  * @description Error response
- * @type object
  */
 export type UpdateOrganizationSSOProvider409 = AuthErrorResponse;
 
@@ -5359,7 +4524,6 @@ export type UpdateOrganizationSSOProvider5xx = unknown;
 
 /**
  * @description Request payload for replacing an identity provider's credentials
- * @type object
  */
 export type UpdateOrganizationSSOProviderMutationRequest = UpdateOrganizationSSOProviderRequest;
 
@@ -5389,38 +4553,29 @@ export type DeleteOrganizationSSOProviderPathParams = {
   /**
    * @description Unique identifier for a specific organization
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organizationID: OrganizationID;
   /**
    * @description Alias identifying one of the organization's SSO identity providers
-   * @type string
    */
   providerAlias: string;
 };
 
 export type DeleteOrganizationSSOProvider204 = unknown;
 
-/**
- * @example {"message":"invalid API key"}
- * @type object
- */
 export type DeleteOrganizationSSOProvider401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
 
 /**
  * @description Error response
- * @type object
  */
 export type DeleteOrganizationSSOProvider403 = AuthErrorResponse;
 
@@ -5449,54 +4604,42 @@ export type SetOrganizationSSOProviderEnforcementPathParams = {
   /**
    * @description Unique identifier for a specific organization
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organizationID: OrganizationID;
   /**
    * @description Alias identifying one of the organization's SSO identity providers
-   * @type string
    */
   providerAlias: string;
 };
 
 /**
  * @description An identity provider serving one of the organization's verified domains. The client secret is write-only and is never returned.
- * @type object
  */
 export type SetOrganizationSSOProviderEnforcement200 = OrganizationSSOProvider;
 
-/**
- * @example {"message":"invalid API key"}
- * @type object
- */
 export type SetOrganizationSSOProviderEnforcement401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
 
 /**
  * @description Error response
- * @type object
  */
 export type SetOrganizationSSOProviderEnforcement403 = AuthErrorResponse;
 
 /**
  * @description Error response
- * @type object
  */
 export type SetOrganizationSSOProviderEnforcement404 = AuthErrorResponse;
 
 /**
  * @description Error response
- * @type object
  */
 export type SetOrganizationSSOProviderEnforcement409 = AuthErrorResponse;
 
@@ -5504,7 +4647,6 @@ export type SetOrganizationSSOProviderEnforcement5xx = unknown;
 
 /**
  * @description Whether members on a provider's domain must sign in through it.
- * @type object
  */
 export type SetOrganizationSSOProviderEnforcementMutationRequest = OrganizationSSOEnforcement;
 
@@ -5533,7 +4675,6 @@ export type CreateBillingCheckoutSessionPathParams = {
   /**
    * @description Unique identifier for a specific organization
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organizationID: OrganizationID;
 };
@@ -5543,46 +4684,32 @@ export type CreateBillingCheckoutSession200 = BillingCheckoutSessionResponse;
 export type CreateBillingCheckoutSession400 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
 
-/**
- * @example {"message":"invalid API key"}
- * @type object
- */
 export type CreateBillingCheckoutSession401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
 
-/**
- * @example {"message":"invalid API key"}
- * @type object
- */
 export type CreateBillingCheckoutSession403 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -5613,7 +4740,6 @@ export type CreateBillingPaymentMethodSessionPathParams = {
   /**
    * @description Unique identifier for a specific organization
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organizationID: OrganizationID;
 };
@@ -5623,46 +4749,32 @@ export type CreateBillingPaymentMethodSession200 = BillingPaymentMethodSessionRe
 export type CreateBillingPaymentMethodSession400 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
 
-/**
- * @example {"message":"invalid API key"}
- * @type object
- */
 export type CreateBillingPaymentMethodSession401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
 
-/**
- * @example {"message":"invalid API key"}
- * @type object
- */
 export type CreateBillingPaymentMethodSession403 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -5693,43 +4805,30 @@ export type GetBillingCustomerPathParams = {
   /**
    * @description Unique identifier for a specific organization
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organizationID: OrganizationID;
 };
 
 export type GetBillingCustomer200 = BillingCustomerResponse;
 
-/**
- * @example {"message":"invalid API key"}
- * @type object
- */
 export type GetBillingCustomer401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
 
-/**
- * @example {"message":"invalid API key"}
- * @type object
- */
 export type GetBillingCustomer403 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -5737,12 +4836,10 @@ export type GetBillingCustomer403 = {
 export type GetBillingCustomer404 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -5773,7 +4870,6 @@ export type UpdateBillingCustomerPathParams = {
   /**
    * @description Unique identifier for a specific organization
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organizationID: OrganizationID;
 };
@@ -5783,46 +4879,32 @@ export type UpdateBillingCustomer200 = BillingCustomerResponse;
 export type UpdateBillingCustomer400 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
 
-/**
- * @example {"message":"invalid API key"}
- * @type object
- */
 export type UpdateBillingCustomer401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
 
-/**
- * @example {"message":"invalid API key"}
- * @type object
- */
 export type UpdateBillingCustomer403 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -5830,12 +4912,10 @@ export type UpdateBillingCustomer403 = {
 export type UpdateBillingCustomer404 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -5869,7 +4949,6 @@ export type GetBillingInvoicesPathParams = {
   /**
    * @description Unique identifier for a specific organization
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organizationID: OrganizationID;
 };
@@ -5877,7 +4956,6 @@ export type GetBillingInvoicesPathParams = {
 export type GetBillingInvoicesQueryParams = {
   /**
    * @description Pagination cursor from a previous response
-   * @type string | undefined
    */
   cursor?: string | undefined;
   /**
@@ -5885,7 +4963,6 @@ export type GetBillingInvoicesQueryParams = {
    * @minimum 1
    * @maximum 100
    * @default 20
-   * @type integer | undefined
    */
   limit?: number | undefined;
 };
@@ -5895,46 +4972,32 @@ export type GetBillingInvoices200 = BillingInvoicesResponse;
 export type GetBillingInvoices400 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
 
-/**
- * @example {"message":"invalid API key"}
- * @type object
- */
 export type GetBillingInvoices401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
 
-/**
- * @example {"message":"invalid API key"}
- * @type object
- */
 export type GetBillingInvoices403 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -5942,12 +5005,10 @@ export type GetBillingInvoices403 = {
 export type GetBillingInvoices404 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -5979,43 +5040,30 @@ export type GetBillingUpcomingInvoicePathParams = {
   /**
    * @description Unique identifier for a specific organization
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organizationID: OrganizationID;
 };
 
 export type GetBillingUpcomingInvoice200 = BillingUpcomingInvoiceResponse;
 
-/**
- * @example {"message":"invalid API key"}
- * @type object
- */
 export type GetBillingUpcomingInvoice401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
 
-/**
- * @example {"message":"invalid API key"}
- * @type object
- */
 export type GetBillingUpcomingInvoice403 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -6023,12 +5071,10 @@ export type GetBillingUpcomingInvoice403 = {
 export type GetBillingUpcomingInvoice404 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -6060,29 +5106,21 @@ export type RegisterMarketplace200 = unknown;
 export type RegisterMarketplace400 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
 
-/**
- * @example {"message":"invalid API key"}
- * @type object
- */
 export type RegisterMarketplace401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -6090,12 +5128,10 @@ export type RegisterMarketplace401 = {
 export type RegisterMarketplace409 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -6106,7 +5142,6 @@ export type RegisterMarketplace502 = {
 
 /**
  * @description Request to register with a cloud marketplace
- * @type object
  */
 export type RegisterMarketplaceMutationRequest = MarketplaceRegisterRequest;
 
@@ -6133,7 +5168,6 @@ export type RegisterMarketplaceResponse = RegisterMarketplace200;
 export type ListUserAPIKeys200 = {
   /**
    * @description Array of API keys for the user
-   * @type array
    */
   keys: APIKeyPreview[];
 };
@@ -6141,29 +5175,21 @@ export type ListUserAPIKeys200 = {
 export type ListUserAPIKeys400 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
 
-/**
- * @example {"message":"invalid API key"}
- * @type object
- */
 export type ListUserAPIKeys401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -6196,29 +5222,21 @@ export type CreateUserAPIKey201 = {
 export type CreateUserAPIKey400 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
 
-/**
- * @example {"message":"invalid API key"}
- * @type object
- */
 export type CreateUserAPIKey401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -6251,29 +5269,21 @@ export type DeleteUserAPIKeys204 = unknown;
 export type DeleteUserAPIKeys400 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
 
-/**
- * @example {"message":"invalid API key"}
- * @type object
- */
 export type DeleteUserAPIKeys401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -6281,12 +5291,10 @@ export type DeleteUserAPIKeys401 = {
 export type DeleteUserAPIKeys404 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -6296,7 +5304,6 @@ export type DeleteUserAPIKeys5xx = unknown;
 export type DeleteUserAPIKeysMutationRequest = {
   /**
    * @description Array of API key IDs to delete (maximum 50 keys per request)
-   * @type array
    */
   ids: string[];
 };
@@ -6321,136 +5328,116 @@ export type DeleteUserAPIKeysResponses = {
  */
 export type DeleteUserAPIKeysResponse = DeleteUserAPIKeys204;
 
-export const queryArrayMode = {
+export const queryArrayModeEnum = {
   true: 'true',
   false: 'false'
 } as const;
 
-export type QueryArrayMode = (typeof queryArrayMode)[keyof typeof queryArrayMode];
+export type QueryArrayModeEnum = (typeof queryArrayModeEnum)[keyof typeof queryArrayModeEnum];
 
-export const queryRawTextOutput = {
+export const queryRawTextOutputEnum = {
   true: 'true',
   false: 'false'
 } as const;
 
-export type QueryRawTextOutput = (typeof queryRawTextOutput)[keyof typeof queryRawTextOutput];
+export type QueryRawTextOutputEnum = (typeof queryRawTextOutputEnum)[keyof typeof queryRawTextOutputEnum];
 
-export const queryBatchIsolationLevel = {
+export const queryBatchIsolationLevelEnum = {
   ReadCommitted: 'ReadCommitted',
   ReadUncommitted: 'ReadUncommitted',
   RepeatableRead: 'RepeatableRead',
   Serializable: 'Serializable'
 } as const;
 
-export type QueryBatchIsolationLevel = (typeof queryBatchIsolationLevel)[keyof typeof queryBatchIsolationLevel];
+export type QueryBatchIsolationLevelEnum =
+  (typeof queryBatchIsolationLevelEnum)[keyof typeof queryBatchIsolationLevelEnum];
 
-export const queryBatchReadOnly = {
+export const queryBatchReadOnlyEnum = {
   true: 'true',
   false: 'false'
 } as const;
 
-export type QueryBatchReadOnly = (typeof queryBatchReadOnly)[keyof typeof queryBatchReadOnly];
+export type QueryBatchReadOnlyEnum = (typeof queryBatchReadOnlyEnum)[keyof typeof queryBatchReadOnlyEnum];
 
-export const queryBatchDeferrable = {
+export const queryBatchDeferrableEnum = {
   true: 'true',
   false: 'false'
 } as const;
 
-export type QueryBatchDeferrable = (typeof queryBatchDeferrable)[keyof typeof queryBatchDeferrable];
+export type QueryBatchDeferrableEnum = (typeof queryBatchDeferrableEnum)[keyof typeof queryBatchDeferrableEnum];
 
 export type QueryHeaderParams = {
   /**
    * @description When `true`, return rows as arrays instead of objects.
-   * @type string | undefined
    */
-  'Array-Mode'?: QueryArrayMode | undefined;
+  'Array-Mode'?: QueryArrayModeEnum | undefined;
   /**
    * @description When `true`, return all values as strings without type conversion.
-   * @type string | undefined
    */
-  'Raw-Text-Output'?: QueryRawTextOutput | undefined;
+  'Raw-Text-Output'?: QueryRawTextOutputEnum | undefined;
   /**
    * @description Transaction isolation level for batch queries.
-   * @type string | undefined
    */
-  'Batch-Isolation-Level'?: QueryBatchIsolationLevel | undefined;
+  'Batch-Isolation-Level'?: QueryBatchIsolationLevelEnum | undefined;
   /**
    * @description When `true`, execute the batch transaction in read-only mode.
-   * @type string | undefined
    */
-  'Batch-Read-Only'?: QueryBatchReadOnly | undefined;
+  'Batch-Read-Only'?: QueryBatchReadOnlyEnum | undefined;
   /**
    * @description When `true`, execute the batch transaction in deferrable mode.
-   * @type string | undefined
    */
-  'Batch-Deferrable'?: QueryBatchDeferrable | undefined;
+  'Batch-Deferrable'?: QueryBatchDeferrableEnum | undefined;
 };
 
-/**
- * @example {"fields":[{"name":"id","tableID":0,"columnID":0,"dataTypeID":23,"dataTypeSize":4,"dataTypeModifier":-1,"format":"text"},{"name":"name","tableID":0,"columnID":0,"dataTypeID":25,"dataTypeSize":-1,"dataTypeModifier":-1,"format":"text"}],"command":"SELECT","rowCount":1,"rows":[{"id":42,"name":"Ada"}],"rowAsArray":false}
- * @example {"results":[{"command":"INSERT","fields":[],"rowCount":1,"rows":[],"rowAsArray":false},{"command":"SELECT","fields":[{"name":"count","tableID":0,"columnID":0,"dataTypeID":20,"dataTypeSize":8,"dataTypeModifier":-1,"format":"text"}],"rowCount":1,"rows":[{"count":"1"}],"rowAsArray":false}]}
- */
 export type Query200 = QueryResult | BatchResponse;
 
 /**
  * @description Error response with PostgreSQL error fields.
- * @type object
  */
 export type Query400 = ErrorResponse;
 
 /**
  * @description Error response with PostgreSQL error fields.
- * @type object
  */
 export type Query401 = ErrorResponse;
 
 /**
  * @description Error response with PostgreSQL error fields.
- * @type object
  */
 export type Query403 = ErrorResponse;
 
 /**
  * @description Error response with PostgreSQL error fields.
- * @type object
  */
 export type Query404 = ErrorResponse;
 
 /**
  * @description Error response with PostgreSQL error fields.
- * @type object
  */
 export type Query409 = ErrorResponse;
 
 /**
  * @description Error response with PostgreSQL error fields.
- * @type object
  */
 export type Query413 = ErrorResponse;
 
 /**
  * @description Error response with PostgreSQL error fields.
- * @type object
  */
 export type Query500 = ErrorResponse;
 
 /**
  * @description Error response with PostgreSQL error fields.
- * @type object
  */
 export type Query503 = ErrorResponse;
 
 /**
  * @description Error response with PostgreSQL error fields.
- * @type object
  */
 export type Query504 = ErrorResponse;
 
 /**
  * @description SQL query request. Provide either `query` for a single query or `queries` for a batch.
- * @example {"query":"SELECT id, name FROM users WHERE id = $1","params":[42]}
- * @example {"queries":[{"query":"INSERT INTO logs (message) VALUES ($1)","params":["hello"]},{"query":"SELECT count(*) FROM logs"}]}
- * @type object
  */
 export type QueryMutationRequest = SQLRequest;
 
@@ -6504,7 +5491,6 @@ export type SendMcpRequestHeaderParams = {
   /**
    * @description Must list both `application/json` and `text/event-stream`.
    * @default 'application/json, text/event-stream'
-   * @type string
    */
   Accept: string;
   /**
@@ -6512,15 +5498,12 @@ export type SendMcpRequestHeaderParams = {
    * Omitted on the `initialize` request itself.
    *
    * @example 2025-06-18
-   * @type string | undefined
    */
   'MCP-Protocol-Version'?: string | undefined;
 };
 
 /**
  * @description A JSON-RPC 2.0 response. Exactly one of `result` or `error` is present.
- * @example {"jsonrpc":"2.0","id":3,"result":{"content":[{"text":"{\"operationID\":\"getOrganizationsList\",\"status\":200,\"data\":{\"organizations\":[{\"id\":\"org_123\",\"name\":\"Acme\"}]}}","type":"text"}],"isError":false}}
- * @type object
  */
 export type SendMcpRequest200 = JSONRPCResponse;
 
@@ -6540,7 +5523,6 @@ export type SendMcpRequestStatus401Headers = {
   /**
    * @description Bearer challenge pointing at the protected resource metadata, per RFC 9728.
    * @example Bearer resource_metadata="https://api.xata.tech/.well-known/oauth-protected-resource/mcp"
-   * @type string | undefined
    */
   'WWW-Authenticate'?: string | undefined;
 };
@@ -6549,11 +5531,6 @@ export type SendMcpRequestStatus401Headers = {
  * @description A JSON-RPC 2.0 message. A request carries `id` and `method` and is answered with a
  * response; a notification carries `method` without `id` and is not. The `method` and
  * `params` values are defined by the MCP specification.
- *
- * @example {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"my-client","version":"1.0.0"}}}
- * @example {"jsonrpc":"2.0","id":2,"method":"tools/list"}
- * @example {"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"get_organizations_list","arguments":{}}}
- * @type object
  */
 export type SendMcpRequestMutationRequest = JSONRPCMessage;
 
@@ -6587,7 +5564,6 @@ export type GithubWebhook500 = unknown;
 
 /**
  * @description GitHub webhook event payload
- * @type object
  */
 export type GithubWebhookMutationRequest = {
   [key: string]: unknown;
@@ -6615,7 +5591,6 @@ export type ListRegionsPathParams = {
   /**
    * @description Unique identifier of the organization to check region availability for
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organizationID: OrganizationID;
 };
@@ -6633,32 +5608,26 @@ export type ListRegionsStatus200RegionsProviderEnum =
 export type ListRegions200 = {
   /**
    * @description Array of available regions with their properties
-   * @type array
    */
   regions: {
     /**
      * @description Unique identifier for the region
-     * @type string
      */
     id: string;
     /**
      * @description Whether data plane is public-facing to the internet in this region
-     * @type boolean
      */
     publicAccess: boolean;
     /**
      * @description Whether backups are enabled for branches created in this region
-     * @type boolean
      */
     backupsEnabled: boolean;
     /**
      * @description Cloud provider the region runs on
-     * @type string
      */
     provider: ListRegionsStatus200RegionsProviderEnum;
     /**
      * @description Organization that owns this region, if set the region is only available to this organization
-     * @type string
      */
     organizationId: string | null;
   }[];
@@ -6667,12 +5636,10 @@ export type ListRegions200 = {
 export type ListRegions400 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -6680,12 +5647,10 @@ export type ListRegions400 = {
 export type ListRegions401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the authentication or authorization issue
-   * @type string
    */
   message: string;
 };
@@ -6718,7 +5683,6 @@ export type ListInstanceTypesPathParams = {
   /**
    * @description Unique identifier of the organization to check instance type availability for
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organizationID: OrganizationID;
 };
@@ -6726,7 +5690,6 @@ export type ListInstanceTypesPathParams = {
 export type ListInstanceTypesQueryParams = {
   /**
    * @description Region to check instance type availability for
-   * @type string
    */
   region: string;
 };
@@ -6734,41 +5697,34 @@ export type ListInstanceTypesQueryParams = {
 export type ListInstanceTypes200 = {
   /**
    * @description Array of available instance types with their properties
-   * @type array
    */
   instanceTypes: {
     /**
      * @description Instance type name
-     * @type string
      */
     name: string;
     /**
      * @description number of vCPUs
-     * @type integer
      */
     vcpus: number;
     /**
      * @description memory in Gi
-     * @type integer
      */
     ram: number;
     /**
      * @description price per hour for this instance type and region
      *
      * Format: `double`
-     * @type number
      */
     hourlyRate: number;
     /**
      * @description price per month for a GB of storage for this region
      *
      * Format: `double`
-     * @type number
      */
     storageMonthlyRate: number;
     /**
      * @description region where this instance type is available
-     * @type string
      */
     region: string;
   }[];
@@ -6777,12 +5733,10 @@ export type ListInstanceTypes200 = {
 export type ListInstanceTypes400 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -6790,12 +5744,10 @@ export type ListInstanceTypes400 = {
 export type ListInstanceTypes401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the authentication or authorization issue
-   * @type string
    */
   message: string;
 };
@@ -6828,7 +5780,6 @@ export type ListImagesPathParams = {
   /**
    * @description Unique identifier of the organization to check image availability
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organizationID: OrganizationID;
 };
@@ -6836,7 +5787,6 @@ export type ListImagesPathParams = {
 export type ListImagesQueryParams = {
   /**
    * @description Region to check image availability for organization
-   * @type string | undefined
    */
   region?: string | undefined;
 };
@@ -6844,7 +5794,6 @@ export type ListImagesQueryParams = {
 export type ListImages200 = {
   /**
    * @description Array of available images with their properties
-   * @type array
    */
   images: Image[];
 };
@@ -6852,12 +5801,10 @@ export type ListImages200 = {
 export type ListImages400 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -6865,12 +5812,10 @@ export type ListImages400 = {
 export type ListImages401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the authentication or authorization issue
-   * @type string
    */
   message: string;
 };
@@ -6903,7 +5848,6 @@ export type ListExtensionsPathParams = {
   /**
    * @description Unique identifier of the organization to check instance type availability for
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organizationID: OrganizationID;
 };
@@ -6911,12 +5855,10 @@ export type ListExtensionsPathParams = {
 export type ListExtensionsQueryParams = {
   /**
    * @description Image for which we list extensions
-   * @type string
    */
   image: string;
   /**
    * @description Region to list extensions for image in
-   * @type string | undefined
    */
   region?: string | undefined;
 };
@@ -6924,7 +5866,6 @@ export type ListExtensionsQueryParams = {
 export type ListExtensions200 = {
   /**
    * @description Array of available images with their properties
-   * @type array
    */
   extensions: Extension[];
 };
@@ -6932,12 +5873,10 @@ export type ListExtensions200 = {
 export type ListExtensions400 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -6945,12 +5884,10 @@ export type ListExtensions400 = {
 export type ListExtensions401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the authentication or authorization issue
-   * @type string
    */
   message: string;
 };
@@ -6983,7 +5920,6 @@ export type GetOrganizationLimitsPathParams = {
   /**
    * @description Unique identifier of the organization
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organizationID: OrganizationID;
 };
@@ -6996,12 +5932,10 @@ export type GetOrganizationLimits200 = OrganizationLimits;
 export type GetOrganizationLimits401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the authentication or authorization issue
-   * @type string
    */
   message: string;
 };
@@ -7009,12 +5943,10 @@ export type GetOrganizationLimits401 = {
 export type GetOrganizationLimits403 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the authentication or authorization issue
-   * @type string
    */
   message: string;
 };
@@ -7044,7 +5976,6 @@ export type ListProjectsPathParams = {
   /**
    * @description Unique identifier of the organization to list projects from
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organizationID: OrganizationID;
 };
@@ -7052,7 +5983,6 @@ export type ListProjectsPathParams = {
 export type ListProjects200 = {
   /**
    * @description Array of project objects with their metadata
-   * @type array
    */
   projects: Project[];
 };
@@ -7060,12 +5990,10 @@ export type ListProjects200 = {
 export type ListProjects400 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -7073,12 +6001,10 @@ export type ListProjects400 = {
 export type ListProjects401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the authentication or authorization issue
-   * @type string
    */
   message: string;
 };
@@ -7111,26 +6037,22 @@ export type CreateProjectPathParams = {
   /**
    * @description Unique identifier of the organization to create the project in
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organizationID: OrganizationID;
 };
 
 /**
  * @description Details of a project including its ID, name, and creation/update timestamps
- * @type object
  */
 export type CreateProject201 = Project;
 
 export type CreateProject400 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -7138,12 +6060,10 @@ export type CreateProject400 = {
 export type CreateProject401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the authentication or authorization issue
-   * @type string
    */
   message: string;
 };
@@ -7155,12 +6075,10 @@ export type CreateProjectDefault = unknown;
 export type CreateProjectMutationRequest = {
   /**
    * @description Human-readable name for the new project
-   * @type string
    */
   name: string;
   /**
    * @description Configuration details for a project, including its scale to zero settings
-   * @type object | undefined
    */
   configuration?: ProjectConfiguration | undefined;
 };
@@ -7189,31 +6107,26 @@ export type GetProjectPathParams = {
   /**
    * @description Unique identifier of the organization containing the project
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organizationID: OrganizationID;
   /**
    * @description Unique identifier of the project to retrieve
-   * @type string
    */
   projectID: string;
 };
 
 /**
  * @description Details of a project including its ID, name, and creation/update timestamps
- * @type object
  */
 export type GetProject200 = Project;
 
 export type GetProject400 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -7221,12 +6134,10 @@ export type GetProject400 = {
 export type GetProject401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the authentication or authorization issue
-   * @type string
    */
   message: string;
 };
@@ -7234,12 +6145,10 @@ export type GetProject401 = {
 export type GetProject404 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -7273,31 +6182,26 @@ export type UpdateProjectPathParams = {
   /**
    * @description Unique identifier of the organization containing the project
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organizationID: OrganizationID;
   /**
    * @description Unique identifier of the project to update
-   * @type string
    */
   projectID: string;
 };
 
 /**
  * @description Details of a project including its ID, name, and creation/update timestamps
- * @type object
  */
 export type UpdateProject200 = Project;
 
 export type UpdateProject400 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -7305,12 +6209,10 @@ export type UpdateProject400 = {
 export type UpdateProject401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the authentication or authorization issue
-   * @type string
    */
   message: string;
 };
@@ -7318,12 +6220,10 @@ export type UpdateProject401 = {
 export type UpdateProject404 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -7335,12 +6235,10 @@ export type UpdateProjectDefault = unknown;
 export type UpdateProjectMutationRequest = {
   /**
    * @description New name for the project
-   * @type string | undefined
    */
   name?: string | undefined;
   /**
    * @description Partial configuration update for a project
-   * @type object | undefined
    */
   configuration?: UpdateProjectConfiguration | undefined;
 };
@@ -7370,12 +6268,10 @@ export type DeleteProjectPathParams = {
   /**
    * @description Unique identifier of the organization containing the project
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organizationID: OrganizationID;
   /**
    * @description Unique identifier of the project to delete
-   * @type string
    */
   projectID: string;
 };
@@ -7385,12 +6281,10 @@ export type DeleteProject204 = unknown;
 export type DeleteProject400 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -7398,12 +6292,10 @@ export type DeleteProject400 = {
 export type DeleteProject401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the authentication or authorization issue
-   * @type string
    */
   message: string;
 };
@@ -7411,12 +6303,10 @@ export type DeleteProject401 = {
 export type DeleteProject404 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -7450,31 +6340,26 @@ export type GetProjectLimitsPathParams = {
   /**
    * @description Unique identifier of the organization
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organizationID: OrganizationID;
   /**
    * @description Unique identifier of the project to get limits for
-   * @type string
    */
   projectID: string;
 };
 
 /**
  * @description Full set of resource limits applicable to a project and its branches
- * @type object
  */
 export type GetProjectLimits200 = EffectiveProjectLimits;
 
 export type GetProjectLimits401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the authentication or authorization issue
-   * @type string
    */
   message: string;
 };
@@ -7506,12 +6391,10 @@ export type ListBackupsPathParams = {
   /**
    * @description Unique identifier of the organization containing the project
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organizationID: OrganizationID;
   /**
    * @description Unique identifier of the project to retrieve backups for
-   * @type string
    */
   projectID: string;
 };
@@ -7519,7 +6402,6 @@ export type ListBackupsPathParams = {
 export type ListBackups200 = {
   /**
    * @description list of backups within the project
-   * @type array
    */
   backups: BackupMetadata[];
 };
@@ -7527,12 +6409,10 @@ export type ListBackups200 = {
 export type ListBackups400 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -7540,12 +6420,10 @@ export type ListBackups400 = {
 export type ListBackups401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the authentication or authorization issue
-   * @type string
    */
   message: string;
 };
@@ -7553,12 +6431,10 @@ export type ListBackups401 = {
 export type ListBackups404 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -7592,36 +6468,30 @@ export type GetBackupPathParams = {
   /**
    * @description Unique identifier of the organization containing the project
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organizationID: OrganizationID;
   /**
    * @description Unique identifier of the project to retrieve backups for
-   * @type string
    */
   projectID: string;
   /**
    * @description Unique identifier of the backup for the project
-   * @type string
    */
   backupID: string;
 };
 
 /**
  * @description metadata about a continuous backup
- * @type object
  */
 export type GetBackup200 = BackupMetadata;
 
 export type GetBackup400 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -7629,12 +6499,10 @@ export type GetBackup400 = {
 export type GetBackup401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the authentication or authorization issue
-   * @type string
    */
   message: string;
 };
@@ -7642,12 +6510,10 @@ export type GetBackup401 = {
 export type GetBackup404 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -7681,12 +6547,10 @@ export type ListBranchesPathParams = {
   /**
    * @description Unique identifier of the organization containing the project
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organizationID: OrganizationID;
   /**
    * @description Unique identifier of the project to list branches from
-   * @type string
    */
   projectID: string;
 };
@@ -7694,7 +6558,6 @@ export type ListBranchesPathParams = {
 export type ListBranches200 = {
   /**
    * @description Array of branch objects with their metadata
-   * @type array
    */
   branches: BranchListMetadata[];
 };
@@ -7702,12 +6565,10 @@ export type ListBranches200 = {
 export type ListBranches400 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -7715,12 +6576,10 @@ export type ListBranches400 = {
 export type ListBranches401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the authentication or authorization issue
-   * @type string
    */
   message: string;
 };
@@ -7728,12 +6587,10 @@ export type ListBranches401 = {
 export type ListBranches404 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -7767,31 +6624,26 @@ export type CreateBranchPathParams = {
   /**
    * @description Unique identifier of the organization containing the project
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organizationID: OrganizationID;
   /**
    * @description Unique identifier of the project to create the branch in
-   * @type string
    */
   projectID: string;
 };
 
 /**
  * @description Basic metadata about a branch, used in response to create/update operations
- * @type object
  */
 export type CreateBranch201 = BranchShortMetadata;
 
 export type CreateBranch400 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -7799,12 +6651,10 @@ export type CreateBranch400 = {
 export type CreateBranch401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the authentication or authorization issue
-   * @type string
    */
   message: string;
 };
@@ -7812,12 +6662,10 @@ export type CreateBranch401 = {
 export type CreateBranch404 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -7825,12 +6673,10 @@ export type CreateBranch404 = {
 export type CreateBranch412 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the precondition failure
-   * @type string
    */
   message: string;
 };
@@ -7870,36 +6716,30 @@ export type DescribeBranchPathParams = {
   /**
    * @description Unique identifier of the organization containing the project
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organizationID: OrganizationID;
   /**
    * @description Unique identifier of the project containing the branch
-   * @type string
    */
   projectID: string;
   /**
    * @description Unique identifier of the branch to retrieve details for
-   * @type string
    */
   branchID: string;
 };
 
 /**
  * @description Detailed metadata about a branch, including its status and configuration
- * @type object
  */
 export type DescribeBranch200 = BranchMetadata;
 
 export type DescribeBranch400 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -7907,12 +6747,10 @@ export type DescribeBranch400 = {
 export type DescribeBranch401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the authentication or authorization issue
-   * @type string
    */
   message: string;
 };
@@ -7920,12 +6758,10 @@ export type DescribeBranch401 = {
 export type DescribeBranch404 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -7959,36 +6795,30 @@ export type UpdateBranchPathParams = {
   /**
    * @description Unique identifier of the organization containing the project
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organizationID: OrganizationID;
   /**
    * @description Unique identifier of the project containing the branch
-   * @type string
    */
   projectID: string;
   /**
    * @description Unique identifier of the branch to update
-   * @type string
    */
   branchID: string;
 };
 
 /**
  * @description Basic metadata about a branch, used in response to create/update operations
- * @type object
  */
 export type UpdateBranch200 = BranchShortMetadata;
 
 export type UpdateBranch400 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -7996,12 +6826,10 @@ export type UpdateBranch400 = {
 export type UpdateBranch401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the authentication or authorization issue
-   * @type string
    */
   message: string;
 };
@@ -8009,12 +6837,10 @@ export type UpdateBranch401 = {
 export type UpdateBranch404 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -8025,7 +6851,6 @@ export type UpdateBranchDefault = unknown;
 
 /**
  * @description Details that can be updated for an existing branch
- * @type object
  */
 export type UpdateBranchMutationRequest = BranchUpdateDetails;
 
@@ -8054,17 +6879,14 @@ export type DeleteBranchPathParams = {
   /**
    * @description Unique identifier of the organization containing the project
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organizationID: OrganizationID;
   /**
    * @description Unique identifier of the project containing the branch
-   * @type string
    */
   projectID: string;
   /**
    * @description Unique identifier of the branch to delete
-   * @type string
    */
   branchID: string;
 };
@@ -8074,12 +6896,10 @@ export type DeleteBranch204 = unknown;
 export type DeleteBranch400 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -8087,12 +6907,10 @@ export type DeleteBranch400 = {
 export type DeleteBranch401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the authentication or authorization issue
-   * @type string
    */
   message: string;
 };
@@ -8100,12 +6918,10 @@ export type DeleteBranch401 = {
 export type DeleteBranch404 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -8138,7 +6954,6 @@ export type DeleteBranchResponse = DeleteBranch204;
 export type GetBranchCredentialsPathParams = {
   /**
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organizationID: OrganizationID;
   projectID: string;
@@ -8149,26 +6964,22 @@ export type GetBranchCredentialsQueryParams = {
   /**
    * @description Username that the credentials requested for, defaults to `xata`
    * @default 'xata'
-   * @type string | undefined
    */
   username?: string | undefined;
 };
 
 /**
  * @description Credentials and connection details for accessing a branch
- * @type object
  */
 export type GetBranchCredentials200 = BranchCredentials;
 
 export type GetBranchCredentials400 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -8176,12 +6987,10 @@ export type GetBranchCredentials400 = {
 export type GetBranchCredentials401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the authentication or authorization issue
-   * @type string
    */
   message: string;
 };
@@ -8189,12 +6998,10 @@ export type GetBranchCredentials401 = {
 export type GetBranchCredentials404 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -8227,7 +7034,6 @@ export type GetBranchCredentialsResponse = GetBranchCredentials200;
 export type RotateBranchCredentialsPathParams = {
   /**
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organizationID: OrganizationID;
   projectID: string;
@@ -8239,12 +7045,10 @@ export type RotateBranchCredentials204 = unknown;
 export type RotateBranchCredentials400 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -8252,12 +7056,10 @@ export type RotateBranchCredentials400 = {
 export type RotateBranchCredentials401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the authentication or authorization issue
-   * @type string
    */
   message: string;
 };
@@ -8265,12 +7067,10 @@ export type RotateBranchCredentials401 = {
 export type RotateBranchCredentials404 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -8281,7 +7081,6 @@ export type RotateBranchCredentialsDefault = unknown;
 
 /**
  * @description Request to rotate credentials for a branch database user
- * @type object
  */
 export type RotateBranchCredentialsMutationRequest = RotateCredentialsRequest;
 
@@ -8309,7 +7108,6 @@ export type RotateBranchCredentialsResponse = RotateBranchCredentials204;
 export type BranchMetricsPathParams = {
   /**
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organizationID: OrganizationID;
   projectID: string;
@@ -8318,19 +7116,16 @@ export type BranchMetricsPathParams = {
 
 /**
  * @description A collection of metrics (cpu, memory, disk,...) for each of the instances of a branch
- * @type object
  */
 export type BranchMetrics200 = BranchMetrics;
 
 export type BranchMetrics400 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -8338,12 +7133,10 @@ export type BranchMetrics400 = {
 export type BranchMetrics401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the authentication or authorization issue
-   * @type string
    */
   message: string;
 };
@@ -8351,12 +7144,10 @@ export type BranchMetrics401 = {
 export type BranchMetrics404 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -8392,36 +7183,30 @@ export type RestoreFromBackupPathParams = {
   /**
    * @description Unique identifier of the organization containing the project
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organizationID: OrganizationID;
   /**
    * @description Unique identifier of the project containing the source branch
-   * @type string
    */
   projectID: string;
   /**
    * @description Unique identifier of the source branch of the backup
-   * @type string
    */
   branchID: string;
 };
 
 /**
  * @description Basic metadata about a branch, used in response to create/update operations
- * @type object
  */
 export type RestoreFromBackup201 = BranchShortMetadata;
 
 export type RestoreFromBackup400 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -8429,12 +7214,10 @@ export type RestoreFromBackup400 = {
 export type RestoreFromBackup401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the authentication or authorization issue
-   * @type string
    */
   message: string;
 };
@@ -8442,12 +7225,10 @@ export type RestoreFromBackup401 = {
 export type RestoreFromBackup404 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -8455,12 +7236,10 @@ export type RestoreFromBackup404 = {
 export type RestoreFromBackup412 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the precondition failure
-   * @type string
    */
   message: string;
 };
@@ -8471,7 +7250,6 @@ export type RestoreFromBackupDefault = unknown;
 
 /**
  * @description Metadata about a backup, used in request to create a restore. If configuration is not provided, the branch will inherit the source branch configuration.
- * @type object
  */
 export type RestoreFromBackupMutationRequest = RestoreDetails;
 
@@ -8500,7 +7278,6 @@ export type RestoreFromBackupResponse = RestoreFromBackup201;
 export type BranchLogsPathParams = {
   /**
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organizationID: OrganizationID;
   projectID: string;
@@ -8509,19 +7286,16 @@ export type BranchLogsPathParams = {
 
 /**
  * @description A collection of logs for each of the instances of a branch
- * @type object
  */
 export type BranchLogs200 = BranchLogs;
 
 export type BranchLogs400 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -8529,12 +7303,10 @@ export type BranchLogs400 = {
 export type BranchLogs401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the authentication or authorization issue
-   * @type string
    */
   message: string;
 };
@@ -8542,12 +7314,10 @@ export type BranchLogs401 = {
 export type BranchLogs404 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -8583,36 +7353,30 @@ export type GetBranchPostgresConfigPathParams = {
   /**
    * @description Unique identifier of the organization containing the project
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organizationID: OrganizationID;
   /**
    * @description Unique identifier of the project containing the branch
-   * @type string
    */
   projectID: string;
   /**
    * @description Unique identifier of the branch to retrieve PostgreSQL configuration for
-   * @type string
    */
   branchID: string;
 };
 
 /**
  * @description Detailed information about PostgreSQL configuration parameters for a branch
- * @type object
  */
 export type GetBranchPostgresConfig200 = PostgresConfigDetails;
 
 export type GetBranchPostgresConfig400 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -8620,12 +7384,10 @@ export type GetBranchPostgresConfig400 = {
 export type GetBranchPostgresConfig401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the authentication or authorization issue
-   * @type string
    */
   message: string;
 };
@@ -8633,12 +7395,10 @@ export type GetBranchPostgresConfig401 = {
 export type GetBranchPostgresConfig404 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -8672,7 +7432,6 @@ export type ListGithubAppInstallationsPathParams = {
   /**
    * @description Unique identifier of the organization
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organizationID: OrganizationID;
 };
@@ -8680,7 +7439,6 @@ export type ListGithubAppInstallationsPathParams = {
 export type ListGithubAppInstallations200 = {
   /**
    * @description Array of GitHub App installations
-   * @type array
    */
   installations: GithubInstallation[];
 };
@@ -8688,12 +7446,10 @@ export type ListGithubAppInstallations200 = {
 export type ListGithubAppInstallations400 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -8701,12 +7457,10 @@ export type ListGithubAppInstallations400 = {
 export type ListGithubAppInstallations401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the authentication or authorization issue
-   * @type string
    */
   message: string;
 };
@@ -8739,26 +7493,22 @@ export type CreateGithubAppInstallationPathParams = {
   /**
    * @description Unique identifier of the organization
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organizationID: OrganizationID;
 };
 
 /**
  * @description A GitHub App installation associated with an organization
- * @type object
  */
 export type CreateGithubAppInstallation201 = GithubInstallation;
 
 export type CreateGithubAppInstallation400 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -8766,12 +7516,10 @@ export type CreateGithubAppInstallation400 = {
 export type CreateGithubAppInstallation401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the authentication or authorization issue
-   * @type string
    */
   message: string;
 };
@@ -8779,12 +7527,10 @@ export type CreateGithubAppInstallation401 = {
 export type CreateGithubAppInstallation409 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -8820,31 +7566,26 @@ export type UpdateGithubAppInstallationPathParams = {
   /**
    * @description Unique identifier of the organization
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organizationID: OrganizationID;
   /**
    * @description Unique identifier of the GitHub installation record
-   * @type string
    */
   githubInstallationID: string;
 };
 
 /**
  * @description A GitHub App installation associated with an organization
- * @type object
  */
 export type UpdateGithubAppInstallation200 = GithubInstallation;
 
 export type UpdateGithubAppInstallation400 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -8852,12 +7593,10 @@ export type UpdateGithubAppInstallation400 = {
 export type UpdateGithubAppInstallation401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the authentication or authorization issue
-   * @type string
    */
   message: string;
 };
@@ -8865,12 +7604,10 @@ export type UpdateGithubAppInstallation401 = {
 export type UpdateGithubAppInstallation404 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -8878,12 +7615,10 @@ export type UpdateGithubAppInstallation404 = {
 export type UpdateGithubAppInstallation409 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -8920,17 +7655,14 @@ export type GetGithubRepositoryPathParams = {
   /**
    * @description Unique identifier of the organization
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organizationID: OrganizationID;
   /**
    * @description Unique identifier of the project
-   * @type string
    */
   projectID: string;
   /**
    * @description Unique identifier of the branch
-   * @type string
    */
   branchID: string;
 };
@@ -8939,18 +7671,16 @@ export type GetGithubRepository200 = {
   /**
    * @description Repository mapping details, null if no mapping exists
    */
-  mapping: GithubRepository | (null | null);
+  mapping: GithubRepository | null;
 };
 
 export type GetGithubRepository400 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -8958,12 +7688,10 @@ export type GetGithubRepository400 = {
 export type GetGithubRepository401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the authentication or authorization issue
-   * @type string
    */
   message: string;
 };
@@ -8996,36 +7724,30 @@ export type CreateGithubRepositoryPathParams = {
   /**
    * @description Unique identifier of the organization
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organizationID: OrganizationID;
   /**
    * @description Unique identifier of the project
-   * @type string
    */
   projectID: string;
   /**
    * @description Unique identifier of the branch
-   * @type string
    */
   branchID: string;
 };
 
 /**
  * @description A mapping between a GitHub repository and a Xata project
- * @type object
  */
 export type CreateGithubRepository201 = GithubRepository;
 
 export type CreateGithubRepository400 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -9033,12 +7755,10 @@ export type CreateGithubRepository400 = {
 export type CreateGithubRepository401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the authentication or authorization issue
-   * @type string
    */
   message: string;
 };
@@ -9046,12 +7766,10 @@ export type CreateGithubRepository401 = {
 export type CreateGithubRepository409 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -9087,36 +7805,30 @@ export type UpdateGithubRepositoryPathParams = {
   /**
    * @description Unique identifier of the organization
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organizationID: OrganizationID;
   /**
    * @description Unique identifier of the project
-   * @type string
    */
   projectID: string;
   /**
    * @description Unique identifier of the branch
-   * @type string
    */
   branchID: string;
 };
 
 /**
  * @description A mapping between a GitHub repository and a Xata project
- * @type object
  */
 export type UpdateGithubRepository200 = GithubRepository;
 
 export type UpdateGithubRepository400 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -9124,12 +7836,10 @@ export type UpdateGithubRepository400 = {
 export type UpdateGithubRepository401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the authentication or authorization issue
-   * @type string
    */
   message: string;
 };
@@ -9137,12 +7847,10 @@ export type UpdateGithubRepository401 = {
 export type UpdateGithubRepository404 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -9178,17 +7886,14 @@ export type DeleteGithubRepositoryPathParams = {
   /**
    * @description Unique identifier of the organization
    * @pattern [a-zA-Z0-9_-~:]+
-   * @type string
    */
   organizationID: OrganizationID;
   /**
    * @description Unique identifier of the project
-   * @type string
    */
   projectID: string;
   /**
    * @description Unique identifier of the branch
-   * @type string
    */
   branchID: string;
 };
@@ -9198,12 +7903,10 @@ export type DeleteGithubRepository204 = unknown;
 export type DeleteGithubRepository400 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -9211,12 +7914,10 @@ export type DeleteGithubRepository400 = {
 export type DeleteGithubRepository401 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the authentication or authorization issue
-   * @type string
    */
   message: string;
 };
@@ -9224,12 +7925,10 @@ export type DeleteGithubRepository401 = {
 export type DeleteGithubRepository404 = {
   /**
    * @description Error identifier for tracking and debugging
-   * @type string | undefined
    */
   id?: string | undefined;
   /**
    * @description Human-readable error message explaining the issue
-   * @type string
    */
   message: string;
 };
@@ -9262,7 +7961,6 @@ export type DeleteGithubRepositoryResponse = DeleteGithubRepository204;
 export type UpsertInstallationPathParams = {
   /**
    * @description Vercel installation id (icfg_...).
-   * @type string
    */
   installationId: string;
 };
@@ -9271,19 +7969,16 @@ export type UpsertInstallation204 = unknown;
 
 /**
  * @description Vercel Partner API error envelope.
- * @type object
  */
 export type UpsertInstallation400 = VercelError;
 
 /**
  * @description Vercel Partner API error envelope.
- * @type object
  */
 export type UpsertInstallation403 = VercelError;
 
 /**
  * @description Vercel Partner API error envelope.
- * @type object
  */
 export type UpsertInstallation409 = VercelError;
 
@@ -9311,7 +8006,6 @@ export type UpsertInstallationResponse = UpsertInstallation204;
 export type DeleteInstallationPathParams = {
   /**
    * @description Vercel installation id (icfg_...).
-   * @type string
    */
   installationId: string;
 };
@@ -9320,13 +8014,11 @@ export type DeleteInstallation204 = unknown;
 
 /**
  * @description Vercel Partner API error envelope.
- * @type object
  */
 export type DeleteInstallation403 = VercelError;
 
 /**
  * @description Vercel Partner API error envelope.
- * @type object
  */
 export type DeleteInstallation409 = VercelError;
 
@@ -9353,7 +8045,6 @@ export type DeleteInstallationResponse = DeleteInstallation204;
 export type ListBillingPlansForProductPathParams = {
   /**
    * @description Vercel product slug (e.g. xata-postgres).
-   * @type string
    */
   productSlug: string;
 };
@@ -9361,32 +8052,27 @@ export type ListBillingPlansForProductPathParams = {
 export type ListBillingPlansForProductQueryParams = {
   /**
    * @description Opaque metadata forwarded by Vercel.
-   * @type string | undefined
    */
   metadata?: string | undefined;
 };
 
 /**
  * @description The billing plans available for a product.
- * @type object
  */
 export type ListBillingPlansForProduct200 = ListBillingPlansResponse;
 
 /**
  * @description Vercel Partner API error envelope.
- * @type object
  */
 export type ListBillingPlansForProduct400 = VercelError;
 
 /**
  * @description Vercel Partner API error envelope.
- * @type object
  */
 export type ListBillingPlansForProduct403 = VercelError;
 
 /**
  * @description Vercel Partner API error envelope.
- * @type object
  */
 export type ListBillingPlansForProduct404 = VercelError;
 
@@ -9412,12 +8098,10 @@ export type ListBillingPlansForProductResponse = ListBillingPlansForProduct200;
 export type GetResourcePathParams = {
   /**
    * @description Vercel installation id (icfg_...).
-   * @type string
    */
   installationId: string;
   /**
    * @description Vercel resource id.
-   * @type string
    */
   resourceId: string;
 };
@@ -9426,26 +8110,21 @@ export type GetResourcePathParams = {
  * @description A provisioned Vercel Marketplace resource. Matches Vercel's Partner API
  * "Get Resource" response. Secrets/connection info are returned by Provision
  * Resource, not here.
- *
- * @type object
  */
 export type GetResource200 = Resource;
 
 /**
  * @description Vercel Partner API error envelope.
- * @type object
  */
 export type GetResource403 = ResourceError;
 
 /**
  * @description Vercel Partner API error envelope.
- * @type object
  */
 export type GetResource404 = ResourceError;
 
 /**
  * @description Vercel Partner API error envelope.
- * @type object
  */
 export type GetResource500 = ResourceError;
 
@@ -9471,12 +8150,10 @@ export type GetResourceResponse = GetResource200;
 export type DeleteResourcePathParams = {
   /**
    * @description Vercel installation id (icfg_...).
-   * @type string
    */
   installationId: string;
   /**
    * @description Vercel resource id.
-   * @type string
    */
   resourceId: string;
 };
@@ -9485,25 +8162,21 @@ export type DeleteResource204 = unknown;
 
 /**
  * @description Vercel Partner API error envelope.
- * @type object
  */
 export type DeleteResource403 = ResourceError;
 
 /**
  * @description Vercel Partner API error envelope.
- * @type object
  */
 export type DeleteResource404 = ResourceError;
 
 /**
  * @description Vercel Partner API error envelope.
- * @type object
  */
 export type DeleteResource429 = ResourceError;
 
 /**
  * @description Vercel Partner API error envelope.
- * @type object
  */
 export type DeleteResource500 = ResourceError;
 
@@ -9530,7 +8203,6 @@ export type DeleteResourceResponse = DeleteResource204;
 export type ProvisionResourcePathParams = {
   /**
    * @description Vercel installation id (icfg_...).
-   * @type string
    */
   installationId: string;
 };
@@ -9541,7 +8213,6 @@ export type ProvisionResourceHeaderParams = {
    * key returns the existing resource; reusing it with a different body is a
    * conflict (409). Optional — without it each call provisions a new resource.
    *
-   * @type string | undefined
    */
   'Idempotency-Key'?: string | undefined;
 };
@@ -9549,56 +8220,46 @@ export type ProvisionResourceHeaderParams = {
 /**
  * @description A newly provisioned resource: the Resource fields plus the connection
  * secrets. Provision Resource is the only endpoint that returns secrets.
- *
- * @type object
  */
 export type ProvisionResource200 = ProvisionedResource;
 
 /**
  * @description Vercel Partner API error envelope.
- * @type object
  */
 export type ProvisionResource400 = ResourceError;
 
 /**
  * @description Vercel Partner API error envelope.
- * @type object
  */
 export type ProvisionResource403 = ResourceError;
 
 /**
  * @description Vercel Partner API error envelope.
- * @type object
  */
 export type ProvisionResource404 = ResourceError;
 
 /**
  * @description Vercel Partner API error envelope.
- * @type object
  */
 export type ProvisionResource409 = ResourceError;
 
 /**
  * @description Vercel Partner API error envelope.
- * @type object
  */
 export type ProvisionResource429 = ResourceError;
 
 /**
  * @description Vercel Partner API error envelope.
- * @type object
  */
 export type ProvisionResource500 = ResourceError;
 
 /**
  * @description Vercel Partner API error envelope.
- * @type object
  */
 export type ProvisionResource503 = ResourceError;
 
 /**
  * @description Vercel Provision Resource request body.
- * @type object
  */
 export type ProvisionResourceMutationRequest = ProvisionResourceRequest;
 
@@ -9633,7 +8294,6 @@ export type OrbWebhook500 = unknown;
 
 /**
  * @description Orb webhook event payload
- * @type object
  */
 export type OrbWebhookMutationRequest = {
   [key: string]: unknown;
@@ -9665,7 +8325,6 @@ export type StripeWebhook500 = unknown;
 
 /**
  * @description Stripe webhook event payload
- * @type object
  */
 export type StripeWebhookMutationRequest = {
   [key: string]: unknown;
