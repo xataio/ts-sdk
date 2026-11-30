@@ -1,5 +1,11 @@
 # @xata.io/api
 
+## 0.1.34
+
+### Patch Changes
+
+- [#3489](https://github.com/xataio/frontend/pull/3489) [`1c684dc`](https://github.com/xataio/frontend/commit/1c684dc1d6c846d261324cf407604387e2ccfc08) Thanks [@xata-bot](https://github.com/xata-bot)! - Regenerate the API types with kubb 5.28 and plugin-ts 6: inline parameter enums now take the `Enum` suffix (for example `queryArrayModeEnum`), JSDoc drops the redundant `@type` and `@example` tags, and `X | (null | null)` becomes `X | null`
+
 ## 0.1.33
 
 ### Patch Changes
