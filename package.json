@@ -14,12 +14,12 @@
   },
   "devDependencies": {
     "@dotenvx/dotenvx": "2.38.2",
-    "@kubb/adapter-oas": "5.28.0",
-    "@kubb/plugin-ts": "6.0.2",
-    "@kubb/plugin-zod": "5.13.3",
+    "@kubb/adapter-oas": "5.30.1",
+    "@kubb/plugin-ts": "6.0.7",
+    "@kubb/plugin-zod": "5.13.7",
     "@types/node": "26.6.11",
     "@xata.io/tsconfig": "0.0.2",
-    "kubb": "5.28.0",
+    "kubb": "5.30.1",
     "typescript": "7.0.2",
     "vitest": "5.1.2"
   },
