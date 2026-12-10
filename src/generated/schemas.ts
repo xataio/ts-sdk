@@ -935,7 +935,7 @@ export const backupConfigurationSchema = z
       .min(2)
       .max(35)
       .optional()
-      .default(2)
+      .default(7)
       .describe(
         'Number of days of point-in-time recovery to guarantee. You can restore the branch to any point within this many days. To provide this, the most recent full backup taken before the start of the window is always kept, along with all changes made after it. Because of this, restore points older than retentionPeriod are sometimes available, but how far back they go depends on the backup schedule and is not guaranteed.'
       ),

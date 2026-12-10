@@ -1662,7 +1662,7 @@ export type BackupConfiguration = {
    * Format: `int32`
    * @minimum 2
    * @maximum 35
-   * @default 2
+   * @default 7
    */
   retentionPeriod?: number | undefined;
   /**
