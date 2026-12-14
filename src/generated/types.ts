@@ -1820,14 +1820,7 @@ export type BranchCreationDetailsModeEnum =
 /**
  * @description Details required when creating a new branch
  */
-export type BranchCreationDetails = (
-  | (BranchFromParent & {
-      mode: 'inherit';
-    })
-  | (BranchFromConfiguration & {
-      mode: 'custom';
-    })
-) & {
+export type BranchCreationDetails = (BranchFromParent | BranchFromConfiguration) & {
   /**
    * @description Human-readable name for the new branch
    */

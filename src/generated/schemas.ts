@@ -8,128 +8,188 @@ import * as z from 'zod';
 /**
  * Error response
  */
-export const authErrorResponseSchema = z
-  .object({
-    id: z.string().optional().describe('Error identifier for tracking and debugging'),
-    message: z.string().describe('Human-readable error message explaining the issue')
-  })
-  .describe('Error response');
+export const authErrorResponseSchema = z.object({
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
+});
 
 /**
  * User information including email, full name, and profile image
  */
-export const userSchema = z
-  .object({
-    email: z.email().describe('Email address associated with the user account'),
-    name: z.string().describe('Name of the user')
-  })
-  .describe('User information including email, full name, and profile image');
+export const userSchema = z.object({
+  /**
+   * Email address associated with the user account
+   */
+  email: z.email(),
+  /**
+   * Name of the user
+   */
+  name: z.string()
+});
 
 /**
+ * UserID
  * Unique identifier for a user account
  */
-export const userIDSchema = z
-  .string()
-  .regex(/[a-zA-Z0-9_-~:]+/)
-  .describe('Unique identifier for a user account');
+export const userIDSchema = z.string().regex(/[a-zA-Z0-9_-~:]+/);
 
 export const userWithIDSchema = userSchema.extend({
-  id: userIDSchema.describe('Unique identifier for a user account')
+  /**
+   * UserID
+   * Unique identifier for a user account
+   */
+  id: userIDSchema
 });
 
 /**
  * Request payload for creating a new organization
  */
-export const createOrganizationRequestSchema = z
-  .object({
-    name: z.string().describe('Name for the new organization')
-  })
-  .describe('Request payload for creating a new organization');
+export const createOrganizationRequestSchema = z.object({
+  /**
+   * Name for the new organization
+   */
+  name: z.string()
+});
 
+/**
+ * OrganizationID
+ */
 export const organizationIDSchema = z.string().regex(/[a-zA-Z0-9_-~:]+/);
 
 export const organizationStatusSchema = z.object({
-  status: z
-    .enum(['enabled', 'disabled'])
-    .describe(
-      "Indicates whether the organization is active, it's computed as `!disabled_by_admin AND billing_status == 'ok'`"
-    ),
-  disabled_by_admin: z.boolean().describe('Indicates if the organization has been disabled by an admin'),
-  admin_reason: z.string().optional().describe('Reason for the current admin status'),
-  billing_status: z
-    .enum(['ok', 'no_payment_method', 'invoice_overdue', 'unknown', 'deletion_requested'])
-    .describe('Indicates the status of the organization from a billing perspective'),
-  billing_reason: z.string().optional().describe('Reason for the current billing status'),
-  usage_tier: z
-    .enum(['t1', 't2'])
-    .describe(
-      'Usage tier of the organization. t1 is the default for new organizations, t2 is assigned when a valid payment method is on file.'
-    ),
-  last_updated: z.iso.datetime().describe("Timestamp of the last update to the organization's status"),
-  created_at: z.iso.datetime().optional().describe('Timestamp when the organization was created')
+  /**
+   * Indicates whether the organization is active, it's computed as `!disabled_by_admin AND billing_status == 'ok'`
+   */
+  status: z.enum(['enabled', 'disabled']),
+  /**
+   * Indicates if the organization has been disabled by an admin
+   */
+  disabled_by_admin: z.boolean(),
+  /**
+   * Reason for the current admin status
+   */
+  admin_reason: z.string().optional(),
+  /**
+   * Indicates the status of the organization from a billing perspective
+   */
+  billing_status: z.enum(['ok', 'no_payment_method', 'invoice_overdue', 'unknown', 'deletion_requested']),
+  /**
+   * Reason for the current billing status
+   */
+  billing_reason: z.string().optional(),
+  /**
+   * Usage tier of the organization. t1 is the default for new organizations, t2 is assigned when a valid payment method is on file.
+   */
+  usage_tier: z.enum(['t1', 't2']),
+  /**
+   * Timestamp of the last update to the organization's status
+   */
+  last_updated: z.iso.datetime(),
+  /**
+   * Timestamp when the organization was created
+   */
+  created_at: z.iso.datetime().optional()
 });
 
 /**
  * Marketplace provider associated with an organization.
  */
-export const organizationMarketplaceProviderSchema = z
-  .literal('aws')
-  .describe('Marketplace provider associated with an organization.');
+export const organizationMarketplaceProviderSchema = z.literal('aws');
 
 /**
  * Organization details including ID and name
  */
-export const organizationSchema = z
-  .object({
-    id: organizationIDSchema.describe('Unique identifier for the organization'),
-    name: z.string().describe('Human-readable name of the organization'),
-    status: organizationStatusSchema.describe('Current status of the organization'),
-    marketplace: z
-      .union([organizationMarketplaceProviderSchema, z.null().nullable()])
-      .optional()
-      .describe('Marketplace provider for this organization (e.g. "aws"), if billed through a marketplace')
-  })
-  .describe('Organization details including ID and name');
+export const organizationSchema = z.object({
+  /**
+   * OrganizationID
+   * Unique identifier for the organization
+   */
+  id: organizationIDSchema,
+  /**
+   * Human-readable name of the organization
+   */
+  name: z.string(),
+  /**
+   * Current status of the organization
+   */
+  status: organizationStatusSchema,
+  /**
+   * Marketplace provider for this organization (e.g. "aws"), if billed through a marketplace
+   */
+  marketplace: z.union([organizationMarketplaceProviderSchema, z.null().nullable()]).optional()
+});
 
 /**
  * The roles a member of an organization can hold
  */
-export const organizationRoleNameSchema = z
-  .enum(['admin', 'editor'])
-  .describe('The roles a member of an organization can hold');
+export const organizationRoleNameSchema = z.enum(['admin', 'editor']);
 
 export const createOrganizationInvitationRequestSchema = z.object({
-  email: z.email().describe('Email address of the user to invite'),
-  role: organizationRoleNameSchema
-    .optional()
-    .describe(
-      'Role the user holds once they accept the invitation. Optional; when omitted, the least privileged role offered applies'
-    )
+  /**
+   * Email address of the user to invite
+   */
+  email: z.email(),
+  /**
+   * Role the user holds once they accept the invitation. Optional; when omitted, the least privileged role offered applies
+   */
+  role: organizationRoleNameSchema.optional()
 });
 
 export const organizationInvitationSchema = z.object({
-  id: z.string().describe('Unique identifier for the invitation'),
-  organization_id: organizationIDSchema.describe('ID of the organization the invitation is for'),
-  email: z.email().describe('Email address of the invited user'),
-  first_name: z.string().nullish().describe('First name of the invited user'),
-  last_name: z.string().nullish().describe('Last name of the invited user'),
-  created_at: z.iso.datetime().describe('Timestamp when the invitation was created'),
-  expires_at: z.iso.datetime().describe('Timestamp when the invitation expires'),
-  status: z.enum(['pending', 'expired']).describe('Current status of the invitation'),
-  role: organizationRoleNameSchema.describe('Role the user holds once they accept the invitation')
+  /**
+   * Unique identifier for the invitation
+   */
+  id: z.string(),
+  /**
+   * OrganizationID
+   * ID of the organization the invitation is for
+   */
+  organization_id: organizationIDSchema,
+  /**
+   * Email address of the invited user
+   */
+  email: z.email(),
+  /**
+   * First name of the invited user
+   */
+  first_name: z.string().nullish(),
+  /**
+   * Last name of the invited user
+   */
+  last_name: z.string().nullish(),
+  /**
+   * Timestamp when the invitation was created
+   */
+  created_at: z.iso.datetime(),
+  /**
+   * Timestamp when the invitation expires
+   */
+  expires_at: z.iso.datetime(),
+  /**
+   * Current status of the invitation
+   */
+  status: z.enum(['pending', 'expired']),
+  /**
+   * Role the user holds once they accept the invitation
+   */
+  role: organizationRoleNameSchema
 });
 
 /**
  * How billing payment is collected for the organization.
  */
-export const billingCollectionMethodSchema = z
-  .union([
-    z.literal('unknown'),
-    z.literal('stripe_payment_method'),
-    z.literal('marketplace'),
-    z.literal('bank_transfer')
-  ])
-  .describe('How billing payment is collected for the organization.');
+export const billingCollectionMethodSchema = z.union([
+  z.literal('unknown'),
+  z.literal('stripe_payment_method'),
+  z.literal('marketplace'),
+  z.literal('bank_transfer')
+]);
 
 export const billingPaymentMethodCardSchema = z.object({
   brand: z.string(),
@@ -144,13 +204,22 @@ export const billingPaymentMethodSchema = z.object({
 
 export const billingCreditSchema = z.object({
   id: z.string(),
-  balance: z.number().describe('Remaining credit balance.'),
-  effective_date: z.iso.datetime().describe('Date when the credit becomes usable.'),
-  expiry_date: z.iso
-    .datetime()
-    .nullable()
-    .describe('Date when the credit expires, or null for credits that do not expire.'),
-  maximum_initial_balance: z.number().describe('Initial credit balance before any usage.'),
+  /**
+   * Remaining credit balance.
+   */
+  balance: z.number(),
+  /**
+   * Date when the credit becomes usable.
+   */
+  effective_date: z.iso.datetime(),
+  /**
+   * Date when the credit expires, or null for credits that do not expire.
+   */
+  expiry_date: z.iso.datetime().nullable(),
+  /**
+   * Initial credit balance before any usage.
+   */
+  maximum_initial_balance: z.number(),
   status: z.enum(['active', 'pending_payment'])
 });
 
@@ -158,36 +227,41 @@ export const billingCreditDetailsSchema = z.object({
   total_lifetime_credits: z.number(),
   last_expiry: z.iso.datetime().nullable(),
   last_expiry_with_balance: z.iso.datetime().nullable(),
-  active_credits: z
-    .array(billingCreditSchema)
-    .describe('Credits with active status, a reached effective date, positive balance, and no past expiry.'),
+  /**
+   * Credits with active status, a reached effective date, positive balance, and no past expiry.
+   */
+  active_credits: z.array(billingCreditSchema),
   last_active_credit_expiry: z.iso.datetime().nullable(),
   total_active_credits: z.number(),
-  days_until_last_active_credit_expiry: z
-    .int()
-    .nullable()
-    .describe('Days until the last active credit expiry, or null when there is no future active credit expiry.'),
-  days_until_last_expiry_with_balance: z
-    .int()
-    .nullable()
-    .describe(
-      'Days until the last positive-balance credit expiry, or null when there is no future positive-balance credit expiry.'
-    )
+  /**
+   * Days until the last active credit expiry, or null when there is no future active credit expiry.
+   */
+  days_until_last_active_credit_expiry: z.int().nullable(),
+  /**
+   * Days until the last positive-balance credit expiry, or null when there is no future positive-balance credit expiry.
+   */
+  days_until_last_expiry_with_balance: z.int().nullable()
 });
 
 export const billingCustomerResponseSchema = z.object({
   billing_email: z.email(),
-  marketplace: z
-    .union([organizationMarketplaceProviderSchema, z.null().nullable()])
-    .describe('Marketplace provider for this organization (e.g. "aws"), if billed through a marketplace'),
-  collection_method: billingCollectionMethodSchema.describe(
-    'Read-only collection method configured for the organization.'
-  ),
+  /**
+   * Marketplace provider for this organization (e.g. "aws"), if billed through a marketplace
+   */
+  marketplace: z.union([organizationMarketplaceProviderSchema, z.null().nullable()]),
+  /**
+   * Read-only collection method configured for the organization.
+   */
+  collection_method: billingCollectionMethodSchema,
   can_collect_payment: z.boolean(),
-  has_payment_method: z.boolean().describe('True when the customer has a valid Stripe default card payment method.'),
-  default_payment_method: z
-    .union([billingPaymentMethodSchema, z.null().nullable()])
-    .describe('The Stripe default card payment method, when one is configured and retrievable.'),
+  /**
+   * True when the customer has a valid Stripe default card payment method.
+   */
+  has_payment_method: z.boolean(),
+  /**
+   * The Stripe default card payment method, when one is configured and retrievable.
+   */
+  default_payment_method: z.union([billingPaymentMethodSchema, z.null().nullable()]),
   credits: z.array(billingCreditSchema),
   credit_details: billingCreditDetailsSchema
 });
@@ -199,7 +273,10 @@ export const updateBillingCustomerRequestSchema = z.object({
 export const billingInvoiceSchema = z.object({
   id: z.string(),
   invoice_number: z.string(),
-  amount_due: z.number().describe('Decimal amount due.'),
+  /**
+   * Decimal amount due.
+   */
+  amount_due: z.number(),
   currency: z.string(),
   invoice_date: z.iso.datetime(),
   status: z.enum(['draft', 'issued', 'paid', 'void', 'synced']),
@@ -218,52 +295,91 @@ export const billingInvoicesResponseSchema = z.object({
 
 export const billingUpcomingInvoiceResponseSchema = z.object({
   created_at: z.iso.datetime(),
-  amount_due: z.number().describe('Decimal amount due.'),
+  /**
+   * Decimal amount due.
+   */
+  amount_due: z.number(),
   currency: z.string(),
   target_date: z.iso.datetime(),
-  subtotal: z.number().describe('Decimal subtotal.'),
-  total: z.number().describe('Decimal total.'),
+  /**
+   * Decimal subtotal.
+   */
+  subtotal: z.number(),
+  /**
+   * Decimal total.
+   */
+  total: z.number(),
   hosted_invoice_url: z.url().nullable()
 });
 
 export const billingCheckoutSessionResponseSchema = z.object({
-  url: z.url().describe('Stripe checkout session URL')
+  /**
+   * Stripe checkout session URL
+   */
+  url: z.url()
 });
 
 export const billingPaymentMethodSessionResponseSchema = z.object({
-  url: z.url().describe('Stripe payment method session URL')
+  /**
+   * Stripe payment method session URL
+   */
+  url: z.url()
 });
 
 /**
  * Marketplace provider accepted for registration.
  */
-export const marketplaceRegistrationProviderSchema = z
-  .literal('aws')
-  .describe('Marketplace provider accepted for registration.');
+export const marketplaceRegistrationProviderSchema = z.literal('aws');
 
 /**
  * Request to register with a cloud marketplace
  */
-export const marketplaceRegisterRequestSchema = z
-  .object({
-    marketplace: marketplaceRegistrationProviderSchema.describe('The cloud marketplace provider'),
-    company_name: z.string().describe('Company name for the marketplace registration'),
-    aws: z
-      .object({
-        customer_id: z.string().describe('AWS Marketplace customer ID'),
-        product_id: z.string().describe('AWS Marketplace product ID'),
-        account_id: z.string().describe('AWS account ID')
-      })
-      .describe('AWS-specific marketplace details')
+export const marketplaceRegisterRequestSchema = z.object({
+  /**
+   * The cloud marketplace provider
+   */
+  marketplace: marketplaceRegistrationProviderSchema,
+  /**
+   * Company name for the marketplace registration
+   */
+  company_name: z.string(),
+  /**
+   * AWS-specific marketplace details
+   */
+  aws: z.object({
+    /**
+     * AWS Marketplace customer ID
+     */
+    customer_id: z.string(),
+    /**
+     * AWS Marketplace product ID
+     */
+    product_id: z.string(),
+    /**
+     * AWS account ID
+     */
+    account_id: z.string()
   })
-  .describe('Request to register with a cloud marketplace');
+});
 
 export const createAPIKeyRequestSchema = z.object({
   name: z.string(),
-  expiry: z.iso.datetime().nullish().describe('Expiration date for the API key, null for no expiry'),
-  scopes: z.array(z.string()).max(50).optional().describe('Optional scopes assigned to the API key'),
-  projects: z.array(z.string()).max(50).optional().describe('Limit access to these projects'),
-  branches: z.array(z.string()).max(50).optional().describe('Limit access to these branches')
+  /**
+   * Expiration date for the API key, null for no expiry
+   */
+  expiry: z.iso.datetime().nullish(),
+  /**
+   * Optional scopes assigned to the API key
+   */
+  scopes: z.array(z.string()).max(50).optional(),
+  /**
+   * Limit access to these projects
+   */
+  projects: z.array(z.string()).max(50).optional(),
+  /**
+   * Limit access to these branches
+   */
+  branches: z.array(z.string()).max(50).optional()
 });
 
 export const APIKeyPreviewSchema = z.object({
@@ -271,13 +387,31 @@ export const APIKeyPreviewSchema = z.object({
   name: z.string(),
   preview: z.string(),
   scopes: z.array(z.string()),
-  projects: z.array(z.string()).describe('Projects this API key has access to'),
-  branches: z.array(z.string()).describe('Branches this API key has access to'),
+  /**
+   * Projects this API key has access to
+   */
+  projects: z.array(z.string()),
+  /**
+   * Branches this API key has access to
+   */
+  branches: z.array(z.string()),
   created_at: z.iso.datetime(),
-  expiry: z.iso.datetime().nullable().describe('Date when the API key expires (null if no expiry)'),
-  last_used: z.iso.datetime().nullable().describe('Timestamp of the last time the key was used (null if never)'),
-  created_by: z.string().nullish().describe('ID of the user that created this API key'),
-  created_by_key: z.string().nullish().describe('ID of the API key that created this API key')
+  /**
+   * Date when the API key expires (null if no expiry)
+   */
+  expiry: z.iso.datetime().nullable(),
+  /**
+   * Timestamp of the last time the key was used (null if never)
+   */
+  last_used: z.iso.datetime().nullable(),
+  /**
+   * ID of the user that created this API key
+   */
+  created_by: z.string().nullish(),
+  /**
+   * ID of the API key that created this API key
+   */
+  created_by_key: z.string().nullish()
 });
 
 export const fullAPIKeySchema = z.object({
@@ -285,1107 +419,1608 @@ export const fullAPIKeySchema = z.object({
   name: z.string(),
   preview: z.string(),
   scopes: z.array(z.string()),
-  projects: z.array(z.string()).describe('Projects this API key has access to'),
-  branches: z.array(z.string()).describe('Branches this API key has access to'),
+  /**
+   * Projects this API key has access to
+   */
+  projects: z.array(z.string()),
+  /**
+   * Branches this API key has access to
+   */
+  branches: z.array(z.string()),
   created_at: z.iso.datetime(),
-  expiry: z.iso.datetime().nullable().describe('Date when the API key expires (null if no expiry)'),
-  last_used: z.iso.datetime().nullable().describe('Timestamp of the last time the key was used (null if never)'),
-  token: z.string().describe('The actual API key token'),
-  created_by: z.string().nullish().describe('ID of the user that created this API key'),
-  created_by_key: z.string().nullish().describe('ID of the API key that created this API key')
+  /**
+   * Date when the API key expires (null if no expiry)
+   */
+  expiry: z.iso.datetime().nullable(),
+  /**
+   * Timestamp of the last time the key was used (null if never)
+   */
+  last_used: z.iso.datetime().nullable(),
+  /**
+   * The actual API key token
+   */
+  token: z.string(),
+  /**
+   * ID of the user that created this API key
+   */
+  created_by: z.string().nullish(),
+  /**
+   * ID of the API key that created this API key
+   */
+  created_by_key: z.string().nullish()
 });
 
 /**
  * Membership limits for an organization
  */
-export const organizationMembershipLimitsSchema = z
-  .object({
-    maxMembers: z.int().min(1).describe('Maximum number of members allowed in the organization'),
-    maxInvites: z.int().min(1).describe('Maximum number of pending invitations allowed at once')
-  })
-  .describe('Membership limits for an organization');
+export const organizationMembershipLimitsSchema = z.object({
+  /**
+   * Maximum number of organization members
+   * Maximum number of members allowed in the organization
+   */
+  maxMembers: z.int().min(1),
+  /**
+   * Maximum number of pending invitations
+   * Maximum number of pending invitations allowed at once
+   */
+  maxInvites: z.int().min(1)
+});
 
 /**
  * A role that can be held by a member of an organization
  */
-export const organizationRoleSchema = z
-  .object({
-    id: organizationRoleNameSchema.describe('Stable identifier for the role'),
-    name: z.string().describe('Human-readable name of the role'),
-    description: z.string().describe('What the role allows')
-  })
-  .describe('A role that can be held by a member of an organization');
+export const organizationRoleSchema = z.object({
+  /**
+   * Stable identifier for the role
+   */
+  id: organizationRoleNameSchema,
+  /**
+   * Human-readable name of the role
+   */
+  name: z.string(),
+  /**
+   * What the role allows
+   */
+  description: z.string()
+});
 
 /**
  * A member of an organization and the role they hold in it
  */
-export const organizationMemberSchema = userWithIDSchema
-  .extend({
-    role: organizationRoleNameSchema.describe('The roles a member of an organization can hold')
-  })
-  .describe('A member of an organization and the role they hold in it');
+export const organizationMemberSchema = userWithIDSchema.extend({
+  /**
+   * The roles a member of an organization can hold
+   */
+  role: organizationRoleNameSchema
+});
 
 /**
  * Request payload for setting the role of an organization member
  */
-export const setOrganizationMemberRoleRequestSchema = z
-  .object({
-    role: organizationRoleNameSchema.describe('The roles a member of an organization can hold')
-  })
-  .describe('Request payload for setting the role of an organization member');
+export const setOrganizationMemberRoleRequestSchema = z.object({
+  /**
+   * The roles a member of an organization can hold
+   */
+  role: organizationRoleNameSchema
+});
 
 /**
  * Which identity provider this is. `google` pins the login to a Google Workspace domain and `microsoft` to a single Entra tenant, taken from the issuer; `oidc` is the fallback for anything else that speaks OpenID Connect.
  */
-export const organizationSSOProviderTypeSchema = z
-  .enum(['google', 'microsoft', 'oidc'])
-  .describe(
-    'Which identity provider this is. `google` pins the login to a Google Workspace domain and `microsoft` to a single Entra tenant, taken from the issuer; `oidc` is the fallback for anything else that speaks OpenID Connect.'
-  );
+export const organizationSSOProviderTypeSchema = z.enum(['google', 'microsoft', 'oidc']);
 
 /**
  * An identity provider serving one of the organization's verified domains. The client secret is write-only and is never returned.
  */
-export const organizationSSOProviderSchema = z
-  .object({
-    alias: z.string().describe('Stable identifier for this provider, used in its own endpoints.'),
-    type: organizationSSOProviderTypeSchema.describe(
-      'Which identity provider this is. `google` pins the login to a Google Workspace domain and `microsoft` to a single Entra tenant, taken from the issuer; `oidc` is the fallback for anything else that speaks OpenID Connect.'
-    ),
-    display_name: z.string().describe('Name members see for this provider when signing in.'),
-    domain: z
-      .string()
-      .describe('The verified email domain this provider serves. Empty while the domain is not verified.'),
-    enforced: z
-      .boolean()
-      .describe(
-        'Whether members on this domain are sent to this provider automatically, leaving no other way in. Registering a provider does not set this; it is enabled separately.'
-      ),
-    issuer: z.url().optional().describe('OIDC issuer URL, without the /.well-known suffix.'),
-    client_id: z.string().describe('OAuth client ID the organization registered with the provider.')
-  })
-  .describe(
-    "An identity provider serving one of the organization's verified domains. The client secret is write-only and is never returned."
-  );
+export const organizationSSOProviderSchema = z.object({
+  /**
+   * Stable identifier for this provider, used in its own endpoints.
+   */
+  alias: z.string(),
+  /**
+   * Which identity provider this is. `google` pins the login to a Google Workspace domain and `microsoft` to a single Entra tenant, taken from the issuer; `oidc` is the fallback for anything else that speaks OpenID Connect.
+   */
+  type: organizationSSOProviderTypeSchema,
+  /**
+   * Name members see for this provider when signing in.
+   */
+  display_name: z.string(),
+  /**
+   * The verified email domain this provider serves. Empty while the domain is not verified.
+   */
+  domain: z.string(),
+  /**
+   * Whether members on this domain are sent to this provider automatically, leaving no other way in. Registering a provider does not set this; it is enabled separately.
+   */
+  enforced: z.boolean(),
+  /**
+   * OIDC issuer URL, without the /.well-known suffix.
+   */
+  issuer: z.url().optional(),
+  /**
+   * OAuth client ID the organization registered with the provider.
+   */
+  client_id: z.string()
+});
 
 /**
  * The DNS TXT record that proves an organization controls a domain
  */
-export const organizationSSODomainVerificationSchema = z
-  .object({
-    record_name: z.string().describe('Name to create the record at'),
-    record_type: z.string().describe('DNS record type'),
-    record_value: z.string().describe('Value the record must hold')
-  })
-  .describe('The DNS TXT record that proves an organization controls a domain');
+export const organizationSSODomainVerificationSchema = z.object({
+  /**
+   * Name to create the record at
+   */
+  record_name: z.string(),
+  /**
+   * DNS record type
+   */
+  record_type: z.string(),
+  /**
+   * Value the record must hold
+   */
+  record_value: z.string()
+});
 
 /**
  * An email domain claimed by an organization for SSO
  */
-export const organizationSSODomainSchema = z
-  .object({
-    domain: z.string().describe('The claimed email domain'),
-    provider_alias: z
-      .string()
-      .describe(
-        'The alias an identity provider on this domain will be given. Derived from the organization and the domain, so it is known before the provider exists, which is what lets a client show the redirect URI to register with the provider up front.'
-      ),
-    verified: z.boolean().describe('Whether control of the domain has been proven through DNS'),
-    verification: z
-      .union([organizationSSODomainVerificationSchema, z.null().nullable()])
-      .optional()
-      .describe(
-        'The DNS record that proves control of the domain. It must stay published while the domain is verified.'
-      ),
-    missing_since: z.iso
-      .datetime()
-      .nullish()
-      .describe('When the daily recheck first found the record missing from a verified domain.'),
-    revokes_at: z.iso
-      .datetime()
-      .nullish()
-      .describe('When the domain stops being verified if the record is still missing.')
-  })
-  .describe('An email domain claimed by an organization for SSO');
+export const organizationSSODomainSchema = z.object({
+  /**
+   * The claimed email domain
+   */
+  domain: z.string(),
+  /**
+   * The alias an identity provider on this domain will be given. Derived from the organization and the domain, so it is known before the provider exists, which is what lets a client show the redirect URI to register with the provider up front.
+   */
+  provider_alias: z.string(),
+  /**
+   * Whether control of the domain has been proven through DNS
+   */
+  verified: z.boolean(),
+  /**
+   * The DNS record that proves control of the domain. It must stay published while the domain is verified.
+   */
+  verification: z.union([organizationSSODomainVerificationSchema, z.null().nullable()]).optional(),
+  /**
+   * When the daily recheck first found the record missing from a verified domain.
+   */
+  missing_since: z.iso.datetime().nullish(),
+  /**
+   * When the domain stops being verified if the record is still missing.
+   */
+  revokes_at: z.iso.datetime().nullish()
+});
 
 /**
  * An organization's single sign-on setup, as one identity provider per verified email domain.
  */
-export const organizationSSOSchema = z
-  .object({
-    providers: z
-      .array(organizationSSOProviderSchema)
-      .describe('Identity providers registered for this organization, at most one per verified domain.'),
-    domains: z
-      .array(organizationSSODomainSchema)
-      .describe('Email domains claimed for this organization, verified and pending.')
-  })
-  .describe("An organization's single sign-on setup, as one identity provider per verified email domain.");
+export const organizationSSOSchema = z.object({
+  /**
+   * Identity providers registered for this organization, at most one per verified domain.
+   */
+  providers: z.array(organizationSSOProviderSchema),
+  /**
+   * Email domains claimed for this organization, verified and pending.
+   */
+  domains: z.array(organizationSSODomainSchema)
+});
 
 /**
  * Whether members on a provider's domain must sign in through it.
  */
-export const organizationSSOEnforcementSchema = z
-  .object({
-    enforced: z
-      .boolean()
-      .describe(
-        'Enable to send every address on the domain to this provider. Disable to let members sign in however they could before.'
-      )
-  })
-  .describe("Whether members on a provider's domain must sign in through it.");
+export const organizationSSOEnforcementSchema = z.object({
+  /**
+   * Enable to send every address on the domain to this provider. Disable to let members sign in however they could before.
+   */
+  enforced: z.boolean()
+});
 
 /**
  * Request payload for registering an identity provider for a verified domain
  */
-export const createOrganizationSSOProviderRequestSchema = z
-  .object({
-    type: organizationSSOProviderTypeSchema.describe(
-      'Which identity provider this is. `google` pins the login to a Google Workspace domain and `microsoft` to a single Entra tenant, taken from the issuer; `oidc` is the fallback for anything else that speaks OpenID Connect.'
-    ),
-    domain: z.string().describe('The verified email domain this provider will serve.'),
-    issuer: z
-      .url()
-      .optional()
-      .describe(
-        'OIDC issuer URL. Required for `oidc`, and for `microsoft` where it names the Entra tenant; ignored for `google`. Must be https, and must serve a /.well-known/openid-configuration document naming itself as the issuer.'
-      ),
-    client_id: z.string().describe('OAuth client ID the organization registered with the provider'),
-    client_secret: z
-      .string()
-      .describe('OAuth client secret. Write-only: it is stored in Keycloak and is never returned by this API.')
-  })
-  .describe('Request payload for registering an identity provider for a verified domain');
+export const createOrganizationSSOProviderRequestSchema = z.object({
+  /**
+   * Which identity provider this is. `google` pins the login to a Google Workspace domain and `microsoft` to a single Entra tenant, taken from the issuer; `oidc` is the fallback for anything else that speaks OpenID Connect.
+   */
+  type: organizationSSOProviderTypeSchema,
+  /**
+   * The verified email domain this provider will serve.
+   */
+  domain: z.string(),
+  /**
+   * OIDC issuer URL. Required for `oidc`, and for `microsoft` where it names the Entra tenant; ignored for `google`. Must be https, and must serve a /.well-known/openid-configuration document naming itself as the issuer.
+   */
+  issuer: z.url().optional(),
+  /**
+   * OAuth client ID the organization registered with the provider
+   */
+  client_id: z.string(),
+  /**
+   * OAuth client secret. Write-only: it is stored in Keycloak and is never returned by this API.
+   */
+  client_secret: z.string()
+});
 
 /**
  * Request payload for replacing an identity provider's credentials
  */
-export const updateOrganizationSSOProviderRequestSchema = z
-  .object({
-    issuer: z
-      .url()
-      .optional()
-      .describe(
-        'OIDC issuer URL. Required for `oidc`, and for `microsoft` where it names the Entra tenant; ignored for `google`.'
-      ),
-    client_id: z.string().describe('OAuth client ID the organization registered with the provider'),
-    client_secret: z
-      .string()
-      .describe('OAuth client secret. Write-only: it is stored in Keycloak and is never returned by this API.')
-  })
-  .describe("Request payload for replacing an identity provider's credentials");
+export const updateOrganizationSSOProviderRequestSchema = z.object({
+  /**
+   * OIDC issuer URL. Required for `oidc`, and for `microsoft` where it names the Entra tenant; ignored for `google`.
+   */
+  issuer: z.url().optional(),
+  /**
+   * OAuth client ID the organization registered with the provider
+   */
+  client_id: z.string(),
+  /**
+   * OAuth client secret. Write-only: it is stored in Keycloak and is never returned by this API.
+   */
+  client_secret: z.string()
+});
 
 /**
  * Request payload for claiming an email domain for SSO
  */
-export const claimOrganizationSSODomainRequestSchema = z
-  .object({
-    domain: z.string().describe('Bare email domain to claim, for example acme.com.')
-  })
-  .describe('Request payload for claiming an email domain for SSO');
+export const claimOrganizationSSODomainRequestSchema = z.object({
+  /**
+   * Bare email domain to claim, for example acme.com.
+   */
+  domain: z.string()
+});
 
 /**
  * Endpoint suffix that determines which PostgreSQL instance receives traffic.
  * Encoded as the hostname suffix in the connection string (e.g. `my-branch-ro.example.com`).
  */
-export const endpointTypeSchema = z
-  .enum(['rw', 'ro', 'r', 'pooled_rw'])
-  .describe(
-    'Endpoint suffix that determines which PostgreSQL instance receives traffic.\nEncoded as the hostname suffix in the connection string (e.g. `my-branch-ro.example.com`).\n'
-  );
+export const endpointTypeSchema = z.enum(['rw', 'ro', 'r', 'pooled_rw']);
 
 /**
  * A single query within a batch request.
  */
-export const queryItemSchema = z
-  .object({
-    query: z.string().describe('SQL query to execute.'),
-    params: z.array(z.unknown()).optional().describe('Positional parameters for the query.'),
-    arrayMode: z.boolean().optional().describe('Override array mode for this individual query.')
-  })
-  .describe('A single query within a batch request.');
+export const queryItemSchema = z.object({
+  /**
+   * SQL query to execute.
+   */
+  query: z.string(),
+  /**
+   * Positional parameters for the query.
+   */
+  params: z.array(z.unknown()).optional(),
+  /**
+   * Override array mode for this individual query.
+   */
+  arrayMode: z.boolean().optional()
+});
 
 /**
  * SQL query request. Provide either `query` for a single query or `queries` for a batch.
  */
-export const SQLRequestSchema = z
-  .object({
-    query: z.string().optional().describe('SQL query to execute (single query mode).'),
-    params: z.array(z.unknown()).optional().describe('Positional parameters for the query (`$1`, `$2`, ...).'),
-    queries: z
-      .array(queryItemSchema)
-      .optional()
-      .describe('Array of queries for batch execution within a single transaction.'),
-    arrayMode: z.boolean().optional().describe('Override array mode for this query (single query mode only).')
-  })
-  .describe('SQL query request. Provide either `query` for a single query or `queries` for a batch.');
+export const SQLRequestSchema = z.object({
+  /**
+   * SQL query to execute (single query mode).
+   */
+  query: z.string().optional(),
+  /**
+   * Positional parameters for the query (`$1`, `$2`, ...).
+   */
+  params: z.array(z.unknown()).optional(),
+  /**
+   * Array of queries for batch execution within a single transaction.
+   */
+  queries: z.array(queryItemSchema).optional(),
+  /**
+   * Override array mode for this query (single query mode only).
+   */
+  arrayMode: z.boolean().optional()
+});
 
 /**
  * PostgreSQL column metadata from the row description message.
  */
-export const fieldDefinitionSchema = z
-  .object({
-    name: z.string().describe('Column name.'),
-    tableID: z.int().min(0).max(4294967295).describe('OID of the source table (0 if not a table column).'),
-    columnID: z
-      .int32()
-      .min(-32768)
-      .max(32767)
-      .describe(
-        'Attribute number of the column within the table (0 if not a table column, negative for system columns).'
-      ),
-    dataTypeID: z.int().min(0).max(4294967295).describe('OID of the column data type.'),
-    dataTypeSize: z.int32().min(-32768).max(32767).describe('Data type size (negative for variable-length types).'),
-    dataTypeModifier: z.int32().describe('Type-specific modifier (e.g. precision/scale for numeric types).'),
-    format: z.string().describe('Data format (`text` or `binary`).')
-  })
-  .describe('PostgreSQL column metadata from the row description message.');
+export const fieldDefinitionSchema = z.object({
+  /**
+   * Column name.
+   */
+  name: z.string(),
+  /**
+   * OID of the source table (0 if not a table column).
+   */
+  tableID: z.int().min(0).max(4294967295),
+  /**
+   * Attribute number of the column within the table (0 if not a table column, negative for system columns).
+   */
+  columnID: z.int32().min(-32768).max(32767),
+  /**
+   * OID of the column data type.
+   */
+  dataTypeID: z.int().min(0).max(4294967295),
+  /**
+   * Data type size (negative for variable-length types).
+   */
+  dataTypeSize: z.int32().min(-32768).max(32767),
+  /**
+   * Type-specific modifier (e.g. precision/scale for numeric types).
+   */
+  dataTypeModifier: z.int32(),
+  /**
+   * Data format (`text` or `binary`).
+   */
+  format: z.string()
+});
 
 /**
  * Result of a single SQL query execution.
  */
-export const queryResultSchema = z
-  .object({
-    fields: z.array(fieldDefinitionSchema).describe('Column metadata for the result set.'),
-    command: z.string().describe('PostgreSQL command tag (e.g. `SELECT`, `INSERT`, `UPDATE`, `DELETE`).'),
-    rowCount: z.int().nullable().describe('Number of rows affected by the command.'),
-    rows: z
-      .array(z.unknown())
-      .describe('Result rows. Each row is an object (column-name keys) or an array (when array mode is enabled).'),
-    rowAsArray: z.boolean().describe('Whether rows are returned as arrays (`true`) or objects (`false`).')
-  })
-  .describe('Result of a single SQL query execution.');
+export const queryResultSchema = z.object({
+  /**
+   * Column metadata for the result set.
+   */
+  fields: z.array(fieldDefinitionSchema),
+  /**
+   * PostgreSQL command tag (e.g. `SELECT`, `INSERT`, `UPDATE`, `DELETE`).
+   */
+  command: z.string(),
+  /**
+   * Number of rows affected by the command.
+   */
+  rowCount: z.int().nullable(),
+  /**
+   * Result rows. Each row is an object (column-name keys) or an array (when array mode is enabled).
+   */
+  rows: z.array(z.unknown()),
+  /**
+   * Whether rows are returned as arrays (`true`) or objects (`false`).
+   */
+  rowAsArray: z.boolean()
+});
 
 /**
  * Response for a batch query execution.
  */
-export const batchResponseSchema = z
-  .object({
-    results: z.array(queryResultSchema).describe('Results for each query in the batch, in order.')
-  })
-  .describe('Response for a batch query execution.');
+export const batchResponseSchema = z.object({
+  /**
+   * Results for each query in the batch, in order.
+   */
+  results: z.array(queryResultSchema)
+});
 
 /**
  * Error response with PostgreSQL error fields.
  */
-export const errorResponseSchema = z
-  .object({
-    message: z.string().describe('Human-readable error message.'),
-    code: z.string().optional().describe('PostgreSQL error code (SQLSTATE) or application error code.'),
-    severity: z.string().optional().describe('PostgreSQL error severity (e.g. `ERROR`, `FATAL`).'),
-    detail: z.string().optional().describe('Optional detail message.'),
-    hint: z.string().optional().describe('Optional hint for resolving the error.'),
-    position: z.string().optional().describe('Character position in the query where the error occurred.'),
-    internalPosition: z.string().optional().describe('Position in an internally-generated query.'),
-    internalQuery: z.string().optional().describe('Text of the internally-generated query.'),
-    where: z.string().optional().describe('Context in which the error occurred.'),
-    schema: z.string().optional().describe('Schema name related to the error.'),
-    table: z.string().optional().describe('Table name related to the error.'),
-    column: z.string().optional().describe('Column name related to the error.'),
-    dataType: z.string().optional().describe('Data type name related to the error.'),
-    constraint: z.string().optional().describe('Constraint name related to the error.'),
-    file: z.string().optional().describe('Source file where the error was reported (server-side).'),
-    line: z.string().optional().describe('Source line where the error was reported (server-side).'),
-    routine: z.string().optional().describe('Source routine where the error was reported (server-side).')
-  })
-  .describe('Error response with PostgreSQL error fields.');
+export const errorResponseSchema = z.object({
+  /**
+   * Human-readable error message.
+   */
+  message: z.string(),
+  /**
+   * PostgreSQL error code (SQLSTATE) or application error code.
+   */
+  code: z.string().optional(),
+  /**
+   * PostgreSQL error severity (e.g. `ERROR`, `FATAL`).
+   */
+  severity: z.string().optional(),
+  /**
+   * Optional detail message.
+   */
+  detail: z.string().optional(),
+  /**
+   * Optional hint for resolving the error.
+   */
+  hint: z.string().optional(),
+  /**
+   * Character position in the query where the error occurred.
+   */
+  position: z.string().optional(),
+  /**
+   * Position in an internally-generated query.
+   */
+  internalPosition: z.string().optional(),
+  /**
+   * Text of the internally-generated query.
+   */
+  internalQuery: z.string().optional(),
+  /**
+   * Context in which the error occurred.
+   */
+  where: z.string().optional(),
+  /**
+   * Schema name related to the error.
+   */
+  schema: z.string().optional(),
+  /**
+   * Table name related to the error.
+   */
+  table: z.string().optional(),
+  /**
+   * Column name related to the error.
+   */
+  column: z.string().optional(),
+  /**
+   * Data type name related to the error.
+   */
+  dataType: z.string().optional(),
+  /**
+   * Constraint name related to the error.
+   */
+  constraint: z.string().optional(),
+  /**
+   * Source file where the error was reported (server-side).
+   */
+  file: z.string().optional(),
+  /**
+   * Source line where the error was reported (server-side).
+   */
+  line: z.string().optional(),
+  /**
+   * Source routine where the error was reported (server-side).
+   */
+  routine: z.string().optional()
+});
 
 /**
  * A JSON-RPC 2.0 message. A request carries `id` and `method` and is answered with a
  * response; a notification carries `method` without `id` and is not. The `method` and
  * `params` values are defined by the MCP specification.
  */
-export const JSONRPCMessageSchema = z
-  .object({
-    jsonrpc: z.enum(['2.0']).describe('JSON-RPC protocol version. Always `2.0`.'),
-    id: z
-      .union([z.string(), z.int()])
-      .optional()
-      .describe('Request identifier, echoed on the response. Omitted for notifications.'),
-    method: z.string().describe('MCP method, such as `initialize`, `tools/list`, or `tools/call`.'),
-    params: z.looseObject({}).optional().describe('Method parameters as defined by the MCP specification.')
-  })
-  .describe(
-    'A JSON-RPC 2.0 message. A request carries `id` and `method` and is answered with a\nresponse; a notification carries `method` without `id` and is not. The `method` and\n`params` values are defined by the MCP specification.\n'
-  );
+export const JSONRPCMessageSchema = z.object({
+  /**
+   * JSON-RPC protocol version. Always `2.0`.
+   */
+  jsonrpc: z.enum(['2.0']),
+  /**
+   * Request identifier, echoed on the response. Omitted for notifications.
+   */
+  id: z.union([z.string(), z.int()]).optional(),
+  /**
+   * MCP method, such as `initialize`, `tools/list`, or `tools/call`.
+   */
+  method: z.string(),
+  /**
+   * Method parameters as defined by the MCP specification.
+   */
+  params: z.looseObject({}).optional()
+});
 
 /**
  * A JSON-RPC 2.0 error. Failures inside a tool are reported in the tool result with `isError`, not here.
  */
-export const JSONRPCErrorSchema = z
-  .object({
-    code: z.int().describe('JSON-RPC error code.'),
-    message: z.string().describe('Short description of the error.'),
-    data: z.unknown().optional().describe('Additional error detail.')
-  })
-  .describe('A JSON-RPC 2.0 error. Failures inside a tool are reported in the tool result with `isError`, not here.');
+export const JSONRPCErrorSchema = z.object({
+  /**
+   * JSON-RPC error code.
+   */
+  code: z.int(),
+  /**
+   * Short description of the error.
+   */
+  message: z.string(),
+  /**
+   * Additional error detail.
+   */
+  data: z.unknown().optional()
+});
 
 /**
  * A JSON-RPC 2.0 response. Exactly one of `result` or `error` is present.
  */
-export const JSONRPCResponseSchema = z
-  .object({
-    jsonrpc: z.enum(['2.0']).describe('JSON-RPC protocol version. Always `2.0`.'),
-    id: z.union([z.string(), z.int()]).describe('Identifier of the request this responds to.'),
-    result: z.looseObject({}).optional().describe('Method result as defined by the MCP specification.'),
-    error: JSONRPCErrorSchema.optional().describe(
-      'A JSON-RPC 2.0 error. Failures inside a tool are reported in the tool result with `isError`, not here.'
-    )
-  })
-  .describe('A JSON-RPC 2.0 response. Exactly one of `result` or `error` is present.');
+export const JSONRPCResponseSchema = z.object({
+  /**
+   * JSON-RPC protocol version. Always `2.0`.
+   */
+  jsonrpc: z.enum(['2.0']),
+  /**
+   * Identifier of the request this responds to.
+   */
+  id: z.union([z.string(), z.int()]),
+  /**
+   * Method result as defined by the MCP specification.
+   */
+  result: z.looseObject({}).optional(),
+  /**
+   * A JSON-RPC 2.0 error. Failures inside a tool are reported in the tool result with `isError`, not here.
+   */
+  error: JSONRPCErrorSchema.optional()
+});
 
 /**
  * A GitHub App installation associated with an organization
  */
-export const githubInstallationSchema = z
-  .object({
-    id: z.string().describe('Unique identifier of the installation record'),
-    installationId: z.int().describe('GitHub App installation ID'),
-    organization: z.string().describe('Organization ID this installation belongs to'),
-    createdAt: z.iso.datetime().describe('Timestamp when the installation was created'),
-    updatedAt: z.iso.datetime().describe('Timestamp when the installation was last updated')
-  })
-  .describe('A GitHub App installation associated with an organization');
+export const githubInstallationSchema = z.object({
+  /**
+   * Unique identifier of the installation record
+   */
+  id: z.string(),
+  /**
+   * GitHub App installation ID
+   */
+  installationId: z.int(),
+  /**
+   * Organization ID this installation belongs to
+   */
+  organization: z.string(),
+  /**
+   * Timestamp when the installation was created
+   */
+  createdAt: z.iso.datetime(),
+  /**
+   * Timestamp when the installation was last updated
+   */
+  updatedAt: z.iso.datetime()
+});
 
 /**
  * A mapping between a GitHub repository and a Xata project
  */
-export const githubRepositorySchema = z
-  .object({
-    id: z.string().describe('Unique identifier of the mapping record'),
-    githubRepositoryID: z.int().describe('GitHub repository ID'),
-    project: z.string().describe('Project ID this mapping is associated with'),
-    rootBranchId: z.string().describe('ID of the root Xata branch mapped to this repository'),
-    createdAt: z.iso.datetime().describe('Timestamp when the mapping was created'),
-    updatedAt: z.iso.datetime().describe('Timestamp when the mapping was last updated')
-  })
-  .describe('A mapping between a GitHub repository and a Xata project');
+export const githubRepositorySchema = z.object({
+  /**
+   * Unique identifier of the mapping record
+   */
+  id: z.string(),
+  /**
+   * GitHub repository ID
+   */
+  githubRepositoryID: z.int(),
+  /**
+   * Project ID this mapping is associated with
+   */
+  project: z.string(),
+  /**
+   * ID of the root Xata branch mapped to this repository
+   */
+  rootBranchId: z.string(),
+  /**
+   * Timestamp when the mapping was created
+   */
+  createdAt: z.iso.datetime(),
+  /**
+   * Timestamp when the mapping was last updated
+   */
+  updatedAt: z.iso.datetime()
+});
 
 export const createGithubAppInstallationRequestSchema = z.object({
-  installationId: z.int().describe('GitHub App installation ID')
+  /**
+   * GitHub App installation ID
+   */
+  installationId: z.int()
 });
 
 export const updateGithubAppInstallationRequestSchema = z.object({
-  installationId: z.int().describe('GitHub App installation ID')
+  /**
+   * GitHub App installation ID
+   */
+  installationId: z.int()
 });
 
 export const createGithubRepositoryRequestSchema = z.object({
-  githubRepositoryID: z.int().describe('GitHub repository ID')
+  /**
+   * GitHub repository ID
+   */
+  githubRepositoryID: z.int()
 });
 
 export const updateGithubRepositoryRequestSchema = z.object({
-  githubRepositoryID: z.int().describe('GitHub repository ID')
+  /**
+   * GitHub repository ID
+   */
+  githubRepositoryID: z.int()
 });
 
 /**
  * Details of a postgres extension
  */
-export const extensionSchema = z
-  .object({
-    name: z.string().describe('Extension name'),
-    version: z.string().describe('Extension version'),
-    description: z.string().describe('Extension description'),
-    docs: z.string().describe('Documentation URL'),
-    preloadRequired: z.boolean().describe('is preload required for the extension or not'),
-    type: z.enum(['extension', 'plugin', 'module']).describe('type of installation')
-  })
-  .describe('Details of a postgres extension');
+export const extensionSchema = z.object({
+  /**
+   * Extension name
+   */
+  name: z.string(),
+  /**
+   * Extension version
+   */
+  version: z.string(),
+  /**
+   * Extension description
+   */
+  description: z.string(),
+  /**
+   * Documentation URL
+   */
+  docs: z.string(),
+  /**
+   * is preload required for the extension or not
+   */
+  preloadRequired: z.boolean(),
+  /**
+   * type of installation
+   */
+  type: z.enum(['extension', 'plugin', 'module'])
+});
 
 /**
  * Details of a postgres image
  */
-export const imageSchema = z
-  .object({
-    name: z.string().describe('Image name'),
-    majorVersion: z.string().describe('major postgres version'),
-    fullVersion: z.string().describe('full postgres version'),
-    region: z.array(z.string()).optional().describe('region where this instance type is available')
-  })
-  .describe('Details of a postgres image');
+export const imageSchema = z.object({
+  /**
+   * Image name
+   */
+  name: z.string(),
+  /**
+   * major postgres version
+   */
+  majorVersion: z.string(),
+  /**
+   * full postgres version
+   */
+  fullVersion: z.string(),
+  /**
+   * region where this instance type is available
+   */
+  region: z.array(z.string()).optional()
+});
 
 /**
  * Configuration for scaling branches to zero when not in use
  */
-export const scaleToZeroConfigurationSchema = z
-  .object({
-    enabled: z.boolean().describe('Whether scale to zero is enabled'),
-    inactivityPeriodMinutes: z
-      .int()
-      .default(30)
-      .describe('Duration in minutes after which branches will be hibernated if not accessed')
-  })
-  .describe('Configuration for scaling branches to zero when not in use');
+export const scaleToZeroConfigurationSchema = z.object({
+  /**
+   * Whether scale to zero is enabled
+   */
+  enabled: z.boolean(),
+  /**
+   * Duration in minutes after which branches will be hibernated if not accessed
+   */
+  inactivityPeriodMinutes: z.int().default(30)
+});
 
 /**
  * Whether the project branches are configured to scale down to zero when not in use
  */
-export const projectScaleToZeroConfigurationSchema = z
-  .object({
-    baseBranches: scaleToZeroConfigurationSchema.describe('Configuration for scaling branches to zero when not in use'),
-    childBranches: scaleToZeroConfigurationSchema.describe('Configuration for scaling branches to zero when not in use')
-  })
-  .describe('Whether the project branches are configured to scale down to zero when not in use');
+export const projectScaleToZeroConfigurationSchema = z.object({
+  /**
+   * Configuration for scaling branches to zero when not in use
+   */
+  baseBranches: scaleToZeroConfigurationSchema,
+  /**
+   * Configuration for scaling branches to zero when not in use
+   */
+  childBranches: scaleToZeroConfigurationSchema
+});
 
 export const cidrEntrySchema = z.object({
-  cidr: z.string().min(1).max(64).describe('IP address or CIDR block (e.g., "192.168.0.0/24")'),
-  description: z.string().max(100).optional().describe('Optional label for the CIDR entry')
+  /**
+   * IP address or CIDR block (e.g., "192.168.0.0/24")
+   */
+  cidr: z.string().min(1).max(64),
+  /**
+   * Optional label for the CIDR entry
+   */
+  description: z.string().max(100).optional()
 });
 
 /**
  * Configuration for IP filtering on project branches
  */
-export const IPFilteringConfigurationSchema = z
-  .object({
-    enabled: z.boolean().describe('Whether IP filtering is enabled'),
-    cidr: z.array(cidrEntrySchema).max(64)
-  })
-  .describe('Configuration for IP filtering on project branches');
+export const IPFilteringConfigurationSchema = z.object({
+  /**
+   * Whether IP filtering is enabled
+   */
+  enabled: z.boolean(),
+  cidr: z.array(cidrEntrySchema).max(64)
+});
 
 /**
  * Configuration details for a project, including its scale to zero settings
  */
-export const projectConfigurationSchema = z
-  .object({
-    scaleToZero: projectScaleToZeroConfigurationSchema.describe(
-      'Whether the project branches are configured to scale down to zero when not in use'
-    ),
-    ipFiltering: IPFilteringConfigurationSchema.optional().describe(
-      'Configuration for IP filtering on project branches'
-    )
-  })
-  .describe('Configuration details for a project, including its scale to zero settings');
+export const projectConfigurationSchema = z.object({
+  /**
+   * Whether the project branches are configured to scale down to zero when not in use
+   */
+  scaleToZero: projectScaleToZeroConfigurationSchema,
+  /**
+   * Configuration for IP filtering on project branches
+   */
+  ipFiltering: IPFilteringConfigurationSchema.optional()
+});
 
 /**
  * Details of a project including its ID, name, and creation/update timestamps
  */
-export const projectSchema = z
-  .object({
-    id: z.string().describe('Unique identifier for the project'),
-    name: z.string().describe('Human-readable name of the project'),
-    createdAt: z.iso.datetime().describe('Timestamp when the project was created'),
-    updatedAt: z.iso.datetime().describe('Timestamp when the project was last updated'),
-    configuration: projectConfigurationSchema.describe(
-      'Configuration details for a project, including its scale to zero settings'
-    )
-  })
-  .describe('Details of a project including its ID, name, and creation/update timestamps');
+export const projectSchema = z.object({
+  /**
+   * Unique identifier for the project
+   */
+  id: z.string(),
+  /**
+   * Human-readable name of the project
+   */
+  name: z.string(),
+  /**
+   * Timestamp when the project was created
+   */
+  createdAt: z.iso.datetime(),
+  /**
+   * Timestamp when the project was last updated
+   */
+  updatedAt: z.iso.datetime(),
+  /**
+   * Configuration details for a project, including its scale to zero settings
+   */
+  configuration: projectConfigurationSchema
+});
 
 /**
  * Partial configuration update for a project
  */
-export const updateProjectConfigurationSchema = z
-  .object({
-    scaleToZero: projectScaleToZeroConfigurationSchema
-      .optional()
-      .describe('Whether the project branches are configured to scale down to zero when not in use'),
-    ipFiltering: IPFilteringConfigurationSchema.optional().describe(
-      'Configuration for IP filtering on project branches'
-    )
-  })
-  .describe('Partial configuration update for a project');
+export const updateProjectConfigurationSchema = z.object({
+  /**
+   * Whether the project branches are configured to scale down to zero when not in use
+   */
+  scaleToZero: projectScaleToZeroConfigurationSchema.optional(),
+  /**
+   * Configuration for IP filtering on project branches
+   */
+  ipFiltering: IPFilteringConfigurationSchema.optional()
+});
 
 export const branchFromParentSchema = z.object({
   mode: z.enum(['inherit']),
-  parentID: z.string().describe('If present, the branch will inherit the parent branch configuration and data')
+  /**
+   * If present, the branch will inherit the parent branch configuration and data
+   */
+  parentID: z.string()
 });
 
 /**
  * Configuration details for a database cluster backing a branch
  */
-export const clusterConfigurationSchema = z
-  .object({
-    region: z.string().describe('Geographic region where the cluster will be deployed'),
-    storage: z.int32().max(250).optional().describe('Branch storage in GiB (gigabytes)'),
-    instanceType: z.string().describe('The instance type according to the xata instance types available'),
-    image: z.string().describe('PostgreSQL image to use for the database instances'),
-    replicas: z
-      .int32()
-      .min(0)
-      .max(4)
-      .describe(
-        'Number of replicas in the branch. Every child branch is created with no replicas. This can be updated.'
-      ),
-    postgresConfigurationParameters: z
-      .record(z.string(), z.string())
-      .optional()
-      .describe('Arbitrary PostgreSQL configuration parameters for the cluster'),
-    preloadLibraries: z.array(z.string()).optional().describe('List of PostgreSQL extensions and libraries to preload')
-  })
-  .describe('Configuration details for a database cluster backing a branch');
+export const clusterConfigurationSchema = z.object({
+  /**
+   * Geographic region where the cluster will be deployed
+   */
+  region: z.string(),
+  /**
+   * Branch storage in GiB (gigabytes)
+   */
+  storage: z.int32().max(250).optional(),
+  /**
+   * The instance type according to the xata instance types available
+   */
+  instanceType: z.string(),
+  /**
+   * PostgreSQL image to use for the database instances
+   */
+  image: z.string(),
+  /**
+   * Number of replicas in the branch. Every child branch is created with no replicas. This can be updated.
+   */
+  replicas: z.int32().min(0).max(4),
+  /**
+   * Arbitrary PostgreSQL configuration parameters for the cluster
+   */
+  postgresConfigurationParameters: z.record(z.string(), z.string()).optional(),
+  /**
+   * List of PostgreSQL extensions and libraries to preload
+   */
+  preloadLibraries: z.array(z.string()).optional()
+});
 
 export const branchFromConfigurationSchema = z.object({
   mode: z.enum(['custom']),
-  configuration: clusterConfigurationSchema.describe('Configuration details for a database cluster backing a branch')
+  /**
+   * Configuration details for a database cluster backing a branch
+   */
+  configuration: clusterConfigurationSchema
 });
 
 /**
  * Basic metadata about a branch, used in response to create/update operations
  */
-export const branchShortMetadataSchema = z
-  .object({
-    id: z.string().describe('Unique identifier for the branch'),
-    name: z.string().describe('Human-readable name of the branch'),
-    description: z.string().optional().describe('Optional description of the branch purpose or contents'),
-    createdAt: z.iso.datetime().describe('Timestamp when the branch was created'),
-    updatedAt: z.iso.datetime().describe('Timestamp when the branch was last updated'),
-    parentID: z
-      .string()
-      .nullish()
-      .describe('Identifier of the parent branch if this is a derived branch, null otherwise'),
-    connectionString: z
-      .string()
-      .nullish()
-      .describe(
-        'Deprecated: retrieve the connection string from the branch credentials endpoint (GET .../branches/{branchID}/credentials) instead. The hostname in this connection string carries a -deprecated marker in its first DNS label.'
-      ),
-    region: z.string().describe('Geographic region where the branch is deployed'),
-    publicAccess: z.boolean().describe('Whether the branch allows public access without authentication'),
-    backupsEnabled: z
-      .boolean()
-      .optional()
-      .describe('Whether backups are enabled for the newly created branch. Only set in responses to branch creation.')
-  })
-  .describe('Basic metadata about a branch, used in response to create/update operations');
+export const branchShortMetadataSchema = z.object({
+  /**
+   * Unique identifier for the branch
+   */
+  id: z.string(),
+  /**
+   * Human-readable name of the branch
+   */
+  name: z.string(),
+  /**
+   * Optional description of the branch purpose or contents
+   */
+  description: z.string().optional(),
+  /**
+   * Timestamp when the branch was created
+   */
+  createdAt: z.iso.datetime(),
+  /**
+   * Timestamp when the branch was last updated
+   */
+  updatedAt: z.iso.datetime(),
+  /**
+   * Identifier of the parent branch if this is a derived branch, null otherwise
+   */
+  parentID: z.string().nullish(),
+  /**
+   * Deprecated: retrieve the connection string from the branch credentials endpoint (GET .../branches/{branchID}/credentials) instead. The hostname in this connection string carries a -deprecated marker in its first DNS label.
+   * @deprecated
+   */
+  connectionString: z.string().nullish(),
+  /**
+   * Geographic region where the branch is deployed
+   */
+  region: z.string(),
+  /**
+   * Whether the branch allows public access without authentication
+   */
+  publicAccess: z.boolean(),
+  /**
+   * Whether backups are enabled for the newly created branch. Only set in responses to branch creation.
+   */
+  backupsEnabled: z.boolean().optional()
+});
 
 /**
  * Metadata about a branch used when listing branches in a project
  */
-export const branchListMetadataSchema = z
-  .object({
-    id: z.string().describe('Unique identifier for the branch'),
-    name: z.string().describe('Human-readable name of the branch'),
-    description: z.string().optional().describe('Optional description of the branch purpose or contents'),
-    createdAt: z.iso.datetime().describe('Timestamp when the branch was created'),
-    updatedAt: z.iso.datetime().describe('Timestamp when the branch was last updated'),
-    parentID: z
-      .string()
-      .nullish()
-      .describe('Identifier of the parent branch if this is a derived branch, null otherwise'),
-    region: z.string().describe('Geographic region where the branch is deployed'),
-    publicAccess: z.boolean().describe('Whether the branch allows public access without authentication'),
-    backupsEnabled: z
-      .boolean()
-      .describe(
-        "Whether the branch's region supports backups. A branch can still have backups disabled; see the branch details for its actual state."
-      )
-  })
-  .describe('Metadata about a branch used when listing branches in a project');
+export const branchListMetadataSchema = z.object({
+  /**
+   * Unique identifier for the branch
+   */
+  id: z.string(),
+  /**
+   * Human-readable name of the branch
+   */
+  name: z.string(),
+  /**
+   * Optional description of the branch purpose or contents
+   */
+  description: z.string().optional(),
+  /**
+   * Timestamp when the branch was created
+   */
+  createdAt: z.iso.datetime(),
+  /**
+   * Timestamp when the branch was last updated
+   */
+  updatedAt: z.iso.datetime(),
+  /**
+   * Identifier of the parent branch if this is a derived branch, null otherwise
+   */
+  parentID: z.string().nullish(),
+  /**
+   * Geographic region where the branch is deployed
+   */
+  region: z.string(),
+  /**
+   * Whether the branch allows public access without authentication
+   */
+  publicAccess: z.boolean(),
+  /**
+   * Whether the branch's region supports backups. A branch can still have backups disabled; see the branch details for its actual state.
+   */
+  backupsEnabled: z.boolean()
+});
 
 /**
  * Information about the current lifecycle state of a database cluster
  * @deprecated
  */
-export const clusterLifecycleSchema = z
-  .object({
-    state: z
-      .enum(['ready', 'creating', 'updating', 'upgrading', 'unknown'])
-      .describe('Current operational state of the cluster (ready, creating, updating, etc.)'),
-    reason: z
-      .string()
-      .optional()
-      .describe('Reason for the current lifecycle state, especially useful for non-ready states'),
-    phase: z.string().describe('Current phase within the lifecycle process')
-  })
-  .describe('Information about the current lifecycle state of a database cluster');
+export const clusterLifecycleSchema = z.object({
+  /**
+   * Current state in the cluster lifecycle
+   * Current operational state of the cluster (ready, creating, updating, etc.)
+   */
+  state: z.enum(['ready', 'creating', 'updating', 'upgrading', 'unknown']),
+  /**
+   * Reason for the current lifecycle state, especially useful for non-ready states
+   */
+  reason: z.string().optional(),
+  /**
+   * Current phase within the lifecycle process
+   */
+  phase: z.string()
+});
 
 /**
+ * Status of an instance in the cluster
  * Status information about an individual database instance within a cluster
  */
-export const instanceStatusSchema = z
-  .object({
-    id: z.string().describe('Unique identifier for the database instance'),
-    status: z.string().describe('Current operational status of the instance'),
-    primary: z.boolean().describe('Indicates if this instance is currently the primary (write) instance'),
-    targetPrimary: z.boolean().describe('Indicates if this instance is the target primary during a failover operation')
-  })
-  .describe('Status information about an individual database instance within a cluster');
+export const instanceStatusSchema = z.object({
+  /**
+   * Instance unique ID
+   * Unique identifier for the database instance
+   */
+  id: z.string(),
+  /**
+   * Current status of the instance
+   * Current operational status of the instance
+   */
+  status: z.string(),
+  /**
+   * Whether the instance is the primary
+   * Indicates if this instance is currently the primary (write) instance
+   */
+  primary: z.boolean(),
+  /**
+   * Whether the cluster is switching and this is the target primary
+   * Indicates if this instance is the target primary during a failover operation
+   */
+  targetPrimary: z.boolean()
+});
 
 /**
  * Detailed status information about a branch and its underlying database cluster
  */
-export const branchStatusSchema = z
-  .object({
-    status: z.string().describe('Status indicator for the branch according to CNPG'),
-    statusType: z
-      .enum([
-        'STATUS_TYPE_UNSPECIFIED',
-        'STATUS_TYPE_HEALTHY',
-        'STATUS_TYPE_TRANSIENT',
-        'STATUS_TYPE_FAULT',
-        'STATUS_TYPE_HIBERNATED'
-      ])
-      .describe('Type of status of the branch'),
-    message: z.string().optional().describe('Human-readable message explaining the current status'),
-    lifecycle: clusterLifecycleSchema
-      .optional()
-      .describe('Information about the current lifecycle state of a database cluster'),
-    instanceCount: z.int().min(1).max(5).describe('Total number of database instances in the cluster'),
-    instanceReadyCount: z.int().min(0).max(5).describe('Number of database instances that are ready and operational'),
-    instances: z.array(instanceStatusSchema).describe('Details about each individual database instance in the cluster')
-  })
-  .describe('Detailed status information about a branch and its underlying database cluster');
+export const branchStatusSchema = z.object({
+  /**
+   * Current status of the cluster
+   * Status indicator for the branch according to CNPG
+   */
+  status: z.string(),
+  /**
+   * Type of status of the branch
+   */
+  statusType: z.enum([
+    'STATUS_TYPE_UNSPECIFIED',
+    'STATUS_TYPE_HEALTHY',
+    'STATUS_TYPE_TRANSIENT',
+    'STATUS_TYPE_FAULT',
+    'STATUS_TYPE_HIBERNATED'
+  ]),
+  /**
+   * Summary of the cluster status
+   * Human-readable message explaining the current status
+   * @deprecated
+   */
+  message: z.string().optional(),
+  /**
+   * Information about the current lifecycle state of a database cluster
+   * @deprecated
+   */
+  lifecycle: clusterLifecycleSchema.optional(),
+  /**
+   * Number of instances in the cluster
+   * Total number of database instances in the cluster
+   */
+  instanceCount: z.int().min(1).max(5),
+  /**
+   * Number of instances ready in the cluster
+   * Number of database instances that are ready and operational
+   */
+  instanceReadyCount: z.int().min(0).max(5),
+  /**
+   * List of instances in the cluster
+   * Details about each individual database instance in the cluster
+   */
+  instances: z.array(instanceStatusSchema)
+});
 
 /**
  * Details about the branch continuous backup configuration
  */
-export const backupConfigurationSchema = z
-  .object({
-    retentionPeriod: z
-      .int32()
-      .min(2)
-      .max(35)
-      .optional()
-      .default(7)
-      .describe(
-        'Number of days of point-in-time recovery to guarantee. You can restore the branch to any point within this many days. To provide this, the most recent full backup taken before the start of the window is always kept, along with all changes made after it. Because of this, restore points older than retentionPeriod are sometimes available, but how far back they go depends on the backup schedule and is not guaranteed.'
-      ),
-    backupTime: z
-      .string()
-      .regex(/^(\*|[0-6]):(0[0-9]|1[0-9]|2[0-3]):([0-5][0-9])$/)
-      .optional()
-      .describe(
-        'When to take a full backup, in UTC, in the format D:HH:MM. D is * for every day, or 0-6 for one day of the week (0 is Sunday). If it is not set, a random time on Sunday between 02:00 and 05:59 is used.'
-      )
-  })
-  .describe('Details about the branch continuous backup configuration');
+export const backupConfigurationSchema = z.object({
+  /**
+   * Number of days of point-in-time recovery to guarantee. You can restore the branch to any point within this many days. To provide this, the most recent full backup taken before the start of the window is always kept, along with all changes made after it. Because of this, restore points older than retentionPeriod are sometimes available, but how far back they go depends on the backup schedule and is not guaranteed.
+   */
+  retentionPeriod: z.int32().min(2).max(35).optional().default(7),
+  /**
+   * When to take a full backup, in UTC, in the format D:HH:MM. D is * for every day, or 0-6 for one day of the week (0 is Sunday). If it is not set, a random time on Sunday between 02:00 and 05:59 is used.
+   */
+  backupTime: z
+    .string()
+    .regex(/^(\*|[0-6]):(0[0-9]|1[0-9]|2[0-3]):([0-5][0-9])$/)
+    .optional()
+});
 
 /**
  * Detailed metadata about a branch, including its status and configuration
  */
-export const branchMetadataSchema = z
-  .object({
-    id: z.string().describe('Unique identifier for the branch'),
-    name: z.string().describe('Human-readable name of the branch'),
-    description: z.string().optional().describe('Optional description of the branch purpose or contents'),
-    createdAt: z.iso.datetime().describe('Timestamp when the branch was created'),
-    updatedAt: z.iso.datetime().describe('Timestamp when the branch was last updated'),
-    parentID: z
-      .string()
-      .nullish()
-      .describe('Identifier of the parent branch if this is a derived branch, null otherwise'),
-    region: z.string().describe('Geographic region where the branch is deployed'),
-    status: branchStatusSchema.describe(
-      'Detailed status information about a branch and its underlying database cluster'
-    ),
-    connectionString: z
-      .string()
-      .nullable()
-      .describe(
-        'Deprecated: retrieve the connection string from the branch credentials endpoint (GET .../branches/{branchID}/credentials) instead. The hostname in this connection string carries a -deprecated marker in its first DNS label.'
-      ),
-    publicAccess: z.boolean().describe('Whether the branch allows public access without authentication'),
-    backupsEnabled: z.boolean().describe('Whether backups are enabled for this branch'),
-    scaleToZero: scaleToZeroConfigurationSchema.describe('Configuration for scaling branches to zero when not in use'),
-    configuration: clusterConfigurationSchema.describe('Configuration details for a database cluster backing a branch'),
-    backupConfiguration: backupConfigurationSchema
-      .optional()
-      .describe('Details about the branch continuous backup configuration')
-  })
-  .describe('Detailed metadata about a branch, including its status and configuration');
+export const branchMetadataSchema = z.object({
+  /**
+   * Unique identifier for the branch
+   */
+  id: z.string(),
+  /**
+   * Human-readable name of the branch
+   */
+  name: z.string(),
+  /**
+   * Optional description of the branch purpose or contents
+   */
+  description: z.string().optional(),
+  /**
+   * Timestamp when the branch was created
+   */
+  createdAt: z.iso.datetime(),
+  /**
+   * Timestamp when the branch was last updated
+   */
+  updatedAt: z.iso.datetime(),
+  /**
+   * Identifier of the parent branch if this is a derived branch, null otherwise
+   */
+  parentID: z.string().nullish(),
+  /**
+   * Geographic region where the branch is deployed
+   */
+  region: z.string(),
+  /**
+   * Detailed status information about a branch and its underlying database cluster
+   */
+  status: branchStatusSchema,
+  /**
+   * Deprecated: retrieve the connection string from the branch credentials endpoint (GET .../branches/{branchID}/credentials) instead. The hostname in this connection string carries a -deprecated marker in its first DNS label.
+   * @deprecated
+   */
+  connectionString: z.string().nullable(),
+  /**
+   * Whether the branch allows public access without authentication
+   */
+  publicAccess: z.boolean(),
+  /**
+   * Whether backups are enabled for this branch
+   */
+  backupsEnabled: z.boolean(),
+  /**
+   * Configuration for scaling branches to zero when not in use
+   */
+  scaleToZero: scaleToZeroConfigurationSchema,
+  /**
+   * Configuration details for a database cluster backing a branch
+   */
+  configuration: clusterConfigurationSchema,
+  /**
+   * Details about the branch continuous backup configuration
+   */
+  backupConfiguration: backupConfigurationSchema.optional()
+});
 
 /**
  * metadata about a continuous backup
  */
-export const backupMetadataSchema = z
-  .object({
-    id: z.string().describe('unique identifier for the backup'),
-    branchID: z.string().describe('ID of the branch that the backup belongs to'),
-    earliestRestore: z.iso
-      .datetime()
-      .optional()
-      .describe(
-        'The earliest point in time that the branch can be restored to. It is absent until the first backup of the branch completes.'
-      ),
-    latestRestore: z.iso
-      .datetime()
-      .optional()
-      .describe(
-        'The latest point in time that the branch is known to be restorable to. It is updated from the archived WAL at most every five minutes, so it can be several minutes behind the current time. It is absent until the first backup of the branch completes.'
-      ),
-    description: z.string().describe('description of the backup')
-  })
-  .describe('metadata about a continuous backup');
+export const backupMetadataSchema = z.object({
+  /**
+   * unique identifier for the backup
+   */
+  id: z.string(),
+  /**
+   * ID of the branch that the backup belongs to
+   */
+  branchID: z.string(),
+  /**
+   * The earliest point in time that the branch can be restored to. It is absent until the first backup of the branch completes.
+   */
+  earliestRestore: z.iso.datetime().optional(),
+  /**
+   * The latest point in time that the branch is known to be restorable to. It is updated from the archived WAL at most every five minutes, so it can be several minutes behind the current time. It is absent until the first backup of the branch completes.
+   */
+  latestRestore: z.iso.datetime().optional(),
+  /**
+   * description of the backup
+   */
+  description: z.string()
+});
 
 /**
  * Credentials and connection details for accessing a branch
  */
-export const branchCredentialsSchema = z
-  .object({
-    username: z.string().describe('Username for accessing the branch database'),
-    password: z.string().describe('Password for accessing the branch database'),
-    hostname: z.string().describe('Hostname for accessing the branch database'),
-    port: z.int().describe('Port for accessing the branch database'),
-    dbname: z.string().describe('Name of the database to connect to'),
-    connectionString: z
-      .string()
-      .describe(
-        'Database connection string for accessing this branch. It carries no sslmode parameter, clients choose their own TLS settings.'
-      )
-  })
-  .describe('Credentials and connection details for accessing a branch');
+export const branchCredentialsSchema = z.object({
+  /**
+   * Username for accessing the branch database
+   */
+  username: z.string(),
+  /**
+   * Password for accessing the branch database
+   */
+  password: z.string(),
+  /**
+   * Hostname for accessing the branch database
+   */
+  hostname: z.string(),
+  /**
+   * Port for accessing the branch database
+   */
+  port: z.int(),
+  /**
+   * Name of the database to connect to
+   */
+  dbname: z.string(),
+  /**
+   * Database connection string for accessing this branch. It carries no sslmode parameter, clients choose their own TLS settings.
+   */
+  connectionString: z.string()
+});
 
 /**
  * Request to rotate credentials for a branch database user
  */
-export const rotateCredentialsRequestSchema = z
-  .object({
-    username: z.string().describe('Database username to rotate credentials for')
-  })
-  .describe('Request to rotate credentials for a branch database user');
+export const rotateCredentialsRequestSchema = z.object({
+  /**
+   * Database username to rotate credentials for
+   */
+  username: z.string()
+});
 
 /**
  * Details required when creating a new branch
  */
 export const branchCreationDetailsSchema = z
-  .discriminatedUnion('mode', [
-    branchFromParentSchema.extend({
-      mode: z.enum(['inherit'])
-    }),
-    branchFromConfigurationSchema.extend({
-      mode: z.enum(['custom'])
-    })
-  ])
+  .discriminatedUnion('mode', [branchFromParentSchema, branchFromConfigurationSchema])
   .and(
     z.object({
-      name: z.string().describe('Human-readable name for the new branch'),
+      /**
+       * Human-readable name for the new branch
+       */
+      name: z.string(),
+      /**
+       * Optional description for the branch purpose or contents. An empty string is stored as no description.
+       */
       description: z
         .string()
         .max(255)
         .regex(/^([a-zA-Z0-9][a-zA-Z0-9\-_./: ]*)?$/)
-        .optional()
-        .describe(
-          'Optional description for the branch purpose or contents. An empty string is stored as no description.'
-        ),
-      scaleToZero: scaleToZeroConfigurationSchema
-        .optional()
-        .describe('Configuration for scaling branches to zero when not in use'),
-      backupConfiguration: backupConfigurationSchema
-        .optional()
-        .describe('Details about the branch continuous backup configuration'),
-      mode: z.enum(['inherit', 'custom']).describe('The mode used to discriminate between types of branches.')
+        .optional(),
+      /**
+       * Configuration for scaling branches to zero when not in use
+       */
+      scaleToZero: scaleToZeroConfigurationSchema.optional(),
+      /**
+       * Details about the branch continuous backup configuration
+       */
+      backupConfiguration: backupConfigurationSchema.optional(),
+      /**
+       * The mode used to discriminate between types of branches.
+       */
+      mode: z.enum(['inherit', 'custom'])
     })
-  )
-  .describe('Details required when creating a new branch');
+  );
 
 /**
  * Details that can be updated for an existing branch
  */
-export const branchUpdateDetailsSchema = z
-  .object({
-    name: z.string().optional().describe('New name for the branch'),
-    description: z
-      .string()
-      .max(255)
-      .regex(/^([a-zA-Z0-9][a-zA-Z0-9\-_./: ]*)?$/)
-      .optional()
-      .describe('New description for the branch. Send an empty string to clear it.'),
-    replicas: z.int32().min(0).max(4).optional().describe('Number of database replicas to scale to'),
-    storage: z
-      .int32()
-      .min(1)
-      .optional()
-      .describe(
-        "Branch storage in GiB (gigabytes). The maximum allowed value depends on the organization's storage limit."
-      ),
-    instanceType: z.string().optional().describe('New instance type for the branch'),
-    backupConfiguration: backupConfigurationSchema
-      .optional()
-      .describe('Details about the branch continuous backup configuration'),
-    hibernate: z
-      .boolean()
-      .optional()
-      .describe('Enabled when the branch should be hibernated, disabled if it needs to be reactivated.'),
-    scaleToZero: scaleToZeroConfigurationSchema
-      .optional()
-      .describe('Configuration for scaling branches to zero when not in use'),
-    postgresConfigurationParameters: z
-      .record(z.string(), z.string())
-      .optional()
-      .describe('Arbitrary PostgreSQL configuration parameters for the cluster'),
-    preloadLibraries: z.array(z.string()).optional().describe('List of PostgreSQL extensions and libraries to preload'),
-    image: z.string().optional().describe('PostgreSQL image to use for the database instances')
-  })
-  .describe('Details that can be updated for an existing branch');
+export const branchUpdateDetailsSchema = z.object({
+  /**
+   * New name for the branch
+   */
+  name: z.string().optional(),
+  /**
+   * New description for the branch. Send an empty string to clear it.
+   */
+  description: z
+    .string()
+    .max(255)
+    .regex(/^([a-zA-Z0-9][a-zA-Z0-9\-_./: ]*)?$/)
+    .optional(),
+  /**
+   * Number of database replicas to scale to
+   */
+  replicas: z.int32().min(0).max(4).optional(),
+  /**
+   * Branch storage in GiB (gigabytes). The maximum allowed value depends on the organization's storage limit.
+   */
+  storage: z.int32().min(1).optional(),
+  /**
+   * New instance type for the branch
+   */
+  instanceType: z.string().optional(),
+  /**
+   * Details about the branch continuous backup configuration
+   */
+  backupConfiguration: backupConfigurationSchema.optional(),
+  /**
+   * Enabled when the branch should be hibernated, disabled if it needs to be reactivated.
+   */
+  hibernate: z.boolean().optional(),
+  /**
+   * Configuration for scaling branches to zero when not in use
+   */
+  scaleToZero: scaleToZeroConfigurationSchema.optional(),
+  /**
+   * Arbitrary PostgreSQL configuration parameters for the cluster
+   */
+  postgresConfigurationParameters: z.record(z.string(), z.string()).optional(),
+  /**
+   * List of PostgreSQL extensions and libraries to preload
+   */
+  preloadLibraries: z.array(z.string()).optional(),
+  /**
+   * PostgreSQL image to use for the database instances
+   */
+  image: z.string().optional()
+});
 
 /**
  * Name of a branch metric exposed by the API.
  */
-export const branchMetricNameSchema = z
-  .enum([
-    'cpu',
-    'memory',
-    'disk',
-    'connections_active',
-    'connections_idle',
-    'network_ingress',
-    'network_egress',
-    'iops_read',
-    'iops_write',
-    'latency_read',
-    'latency_write',
-    'throughput_read',
-    'throughput_write',
-    'wal_sync_time',
-    'replication_lag_time'
-  ])
-  .describe('Name of a branch metric exposed by the API.');
+export const branchMetricNameSchema = z.enum([
+  'cpu',
+  'memory',
+  'disk',
+  'connections_active',
+  'connections_idle',
+  'network_ingress',
+  'network_egress',
+  'iops_read',
+  'iops_write',
+  'latency_read',
+  'latency_write',
+  'throughput_read',
+  'throughput_write',
+  'wal_sync_time',
+  'replication_lag_time'
+]);
 
 /**
  * Full set of resource limits applicable to a project and its branches
  */
-export const effectiveProjectLimitsSchema = z
-  .object({
-    maxDescriptionLength: z.int().min(25).describe('Maximum character length allowed for branch descriptions'),
-    maxBranchesPerProject: z.int().describe('Maximum number of branches allowed per project'),
-    maxInstancesPerBranch: z.int().min(1).describe('Maximum number of database instances allowed per branch'),
-    minInstancesPerBranch: z.int().min(1).describe('Minimum number of database instances required per branch'),
-    maxAllowedInstanceType: z
-      .int()
-      .min(1)
-      .describe(
-        'Maximum VCPUs (in millicores) allowed per instance; instance types with a higher VCPUsRequest are unavailable'
-      ),
-    maxBranchesPerHour: z
-      .int()
-      .min(1)
-      .describe('Maximum number of branches that can be created in a rolling one-hour window'),
-    maxStorageGBPerBranch: z
-      .int()
-      .min(0)
-      .describe('Maximum storage in GiB (gigabytes) allowed per branch; 0 means no limit')
-  })
-  .describe('Full set of resource limits applicable to a project and its branches');
+export const effectiveProjectLimitsSchema = z.object({
+  /**
+   * Maximum length of a branch description
+   * Maximum character length allowed for branch descriptions
+   */
+  maxDescriptionLength: z.int().min(25),
+  /**
+   * Maximum number of branches per project
+   * Maximum number of branches allowed per project
+   */
+  maxBranchesPerProject: z.int(),
+  /**
+   * Maximum number of instances per branch
+   * Maximum number of database instances allowed per branch
+   */
+  maxInstancesPerBranch: z.int().min(1),
+  /**
+   * Minimum number of instances per branch
+   * Minimum number of database instances required per branch
+   */
+  minInstancesPerBranch: z.int().min(1),
+  /**
+   * Maximum allowed instance type (VCPUs in millicores)
+   * Maximum VCPUs (in millicores) allowed per instance; instance types with a higher VCPUsRequest are unavailable
+   */
+  maxAllowedInstanceType: z.int().min(1),
+  /**
+   * Maximum branch creation rate per hour
+   * Maximum number of branches that can be created in a rolling one-hour window
+   */
+  maxBranchesPerHour: z.int().min(1),
+  /**
+   * Maximum storage per branch (GiB)
+   * Maximum storage in GiB (gigabytes) allowed per branch; 0 means no limit
+   */
+  maxStorageGBPerBranch: z.int().min(0)
+});
 
 /**
  * Effective resource limits for an organization, covering org-level defaults for all projects plus organization-specific constraints
  */
-export const organizationLimitsSchema = effectiveProjectLimitsSchema
-  .extend({
-    maxProjects: z.int().min(1).describe('Maximum number of projects allowed in the organization'),
-    maxProjectsPerHour: z
-      .int()
-      .min(1)
-      .describe('Maximum number of projects that can be created in a rolling one-hour window'),
-    maxBranchesPerOrg: z
-      .int()
-      .min(1)
-      .describe('Maximum number of active branches allowed across all projects in the organization')
-  })
-  .describe(
-    'Effective resource limits for an organization, covering org-level defaults for all projects plus organization-specific constraints'
-  );
+export const organizationLimitsSchema = effectiveProjectLimitsSchema.extend({
+  /**
+   * Maximum number of projects
+   * Maximum number of projects allowed in the organization
+   */
+  maxProjects: z.int().min(1),
+  /**
+   * Maximum project creation rate per hour
+   * Maximum number of projects that can be created in a rolling one-hour window
+   */
+  maxProjectsPerHour: z.int().min(1),
+  /**
+   * Maximum number of branches per organization
+   * Maximum number of active branches allowed across all projects in the organization
+   */
+  maxBranchesPerOrg: z.int().min(1)
+});
 
 export const branchMetricsRequestSchema = z.object({
-  start: z.iso.datetime().describe('Start time'),
-  end: z.iso.datetime().describe('End time'),
-  metrics: z.array(branchMetricNameSchema).min(1).max(15).describe('List of metric names to query.'),
-  instances: z.array(z.string()).optional().describe('List of instance IDs to query'),
-  aggregations: z
-    .array(z.enum(['avg', 'max', 'min']))
-    .min(1)
-    .describe(
-      'List of aggregations to get, this is how the data-points within the interval are aggregated. Each one will generate a separate time-series per metric in the response.'
-    )
+  /**
+   * Start time
+   */
+  start: z.iso.datetime(),
+  /**
+   * End time
+   */
+  end: z.iso.datetime(),
+  /**
+   * List of metric names to query.
+   */
+  metrics: z.array(branchMetricNameSchema).min(1).max(15),
+  /**
+   * List of instance IDs to query
+   */
+  instances: z.array(z.string()).optional(),
+  /**
+   * List of aggregations to get, this is how the data-points within the interval are aggregated. Each one will generate a separate time-series per metric in the response.
+   */
+  aggregations: z.array(z.enum(['avg', 'max', 'min'])).min(1)
 });
 
 /**
  * The metric series
  */
-export const metricSeriesSchema = z
-  .object({
-    instanceID: z.string().describe('ID of the instance'),
-    aggregation: z.enum(['avg', 'max', 'min']).describe('The aggregation used to generate this time-series'),
-    values: z.array(
-      z.object({
-        timestamp: z.iso.datetime(),
-        value: z.number()
-      })
-    )
-  })
-  .describe('The metric series');
+export const metricSeriesSchema = z.object({
+  /**
+   * ID of the instance
+   */
+  instanceID: z.string(),
+  /**
+   * The aggregation used to generate this time-series
+   */
+  aggregation: z.enum(['avg', 'max', 'min']),
+  values: z.array(
+    z.object({
+      timestamp: z.iso.datetime(),
+      value: z.number()
+    })
+  )
+});
 
 /**
  * Time-series for a single metric.
  */
-export const branchMetricResultSchema = z
-  .object({
-    metric: z.string().describe('Name of the queried metric.'),
-    unit: z.string().describe('Unit of the metric (percentage, bytes, ms, etc.)'),
-    series: z.array(metricSeriesSchema)
-  })
-  .describe('Time-series for a single metric.');
+export const branchMetricResultSchema = z.object({
+  /**
+   * Name of the queried metric.
+   */
+  metric: z.string(),
+  /**
+   * Unit of the metric (percentage, bytes, ms, etc.)
+   */
+  unit: z.string(),
+  series: z.array(metricSeriesSchema)
+});
 
 /**
  * A collection of metrics (cpu, memory, disk,...) for each of the instances of a branch
  */
-export const branchMetricsSchema = z
-  .object({
-    start: z.iso.datetime(),
-    end: z.iso.datetime(),
-    results: z
-      .array(branchMetricResultSchema)
-      .describe('One entry per requested metric, in the order the metrics were requested.')
-  })
-  .describe('A collection of metrics (cpu, memory, disk,...) for each of the instances of a branch');
+export const branchMetricsSchema = z.object({
+  start: z.iso.datetime(),
+  end: z.iso.datetime(),
+  /**
+   * One entry per requested metric, in the order the metrics were requested.
+   */
+  results: z.array(branchMetricResultSchema)
+});
 
 /**
  * A single filter on log entries.
  */
-export const logFilterSchema = z
-  .object({
-    field: z.enum(['instance', 'level', 'process', 'body']).describe('Log attribute to filter on.'),
-    op: z.enum(['in', 'contains', 'icontains', 'regex', 'iregex']).describe('Match operator.'),
-    values: z.array(z.string()).optional().describe('Used with `op: in`.'),
-    value: z.string().optional().describe('Used with the body operators.')
-  })
-  .describe('A single filter on log entries.');
+export const logFilterSchema = z.object({
+  /**
+   * Log attribute to filter on.
+   */
+  field: z.enum(['instance', 'level', 'process', 'body']),
+  /**
+   * Match operator.
+   */
+  op: z.enum(['in', 'contains', 'icontains', 'regex', 'iregex']),
+  /**
+   * Used with `op: in`.
+   */
+  values: z.array(z.string()).optional(),
+  /**
+   * Used with the body operators.
+   */
+  value: z.string().optional()
+});
 
 export const branchLogsRequestSchema = z.object({
-  start: z.iso.datetime().describe('Start time'),
-  end: z.iso.datetime().describe('End time'),
-  filters: z
-    .array(logFilterSchema)
-    .optional()
-    .describe('Filters applied to log entries. Multiple filters are combined with AND.'),
+  /**
+   * Start time
+   */
+  start: z.iso.datetime(),
+  /**
+   * End time
+   */
+  end: z.iso.datetime(),
+  /**
+   * Filters applied to log entries. Multiple filters are combined with AND.
+   */
+  filters: z.array(logFilterSchema).optional(),
   limit: z.int().min(1).max(200).optional().default(100),
-  cursor: z.string().optional().describe('Pagination cursor from a previous response')
+  /**
+   * Pagination cursor from a previous response
+   */
+  cursor: z.string().optional()
 });
 
 /**
  * Log level enumeration
  */
-export const logLevelSchema = z.enum(['debug', 'info', 'warning', 'error']).describe('Log level enumeration');
+export const logLevelSchema = z.enum(['debug', 'info', 'warning', 'error']);
 
 export const logEntrySchema = z.object({
   timestamp: z.iso.datetime(),
   instanceID: z.string(),
-  level: logLevelSchema.optional().describe('Log level enumeration'),
+  /**
+   * Log level enumeration
+   */
+  level: logLevelSchema.optional(),
   message: z.string(),
-  process: z.string().optional().describe('Name of the PostgreSQL process that emitted the log')
+  /**
+   * Name of the PostgreSQL process that emitted the log
+   */
+  process: z.string().optional()
 });
 
 /**
  * A collection of logs for each of the instances of a branch
  */
-export const branchLogsSchema = z
-  .object({
-    start: z.iso.datetime(),
-    end: z.iso.datetime(),
-    logs: z.array(logEntrySchema),
-    nextCursor: z.string().nullable().describe('Pagination cursor for the next page')
-  })
-  .describe('A collection of logs for each of the instances of a branch');
+export const branchLogsSchema = z.object({
+  start: z.iso.datetime(),
+  end: z.iso.datetime(),
+  logs: z.array(logEntrySchema),
+  /**
+   * Pagination cursor for the next page
+   */
+  nextCursor: z.string().nullable()
+});
 
 /**
  * Detailed information about a single PostgreSQL configuration parameter
  */
-export const postgresConfigParameterSchema = z
-  .object({
-    name: z.string().describe('The name of the PostgreSQL parameter'),
-    type: z
-      .enum(['string', 'int', 'float', 'bytes', 'enum', 'duration', 'boolean'])
-      .describe('The data type of the parameter'),
-    description: z.string().describe('Human-readable description of what the parameter controls'),
-    section: z.string().describe('The section/category this parameter belongs to'),
-    acceptableRange: z
-      .object({
-        minValue: z.string().optional().describe('Minimum allowed value (if applicable)'),
-        maxValue: z.string().optional().describe('Maximum allowed value (if applicable)'),
-        enumValues: z.array(z.string()).optional().describe('List of allowed enum values (if applicable)')
-      })
-      .optional()
-      .describe('Information about the acceptable range of values for this parameter'),
-    defaultValue: z.string().describe('The default value for this parameter'),
-    defaultValueSource: z.enum(['postgres', 'instance_type']).describe('The source of the default value'),
-    currentValue: z.string().describe('The current value of this parameter in the branch'),
-    documentationLink: z.string().describe('Link to PostgreSQL documentation for this parameter'),
-    recommendation: z.string().describe('Optional recommendation for this parameter (currently empty)'),
-    restartRequired: z
-      .boolean()
-      .optional()
-      .describe('Whether a database restart is required for this parameter change to take effect')
-  })
-  .describe('Detailed information about a single PostgreSQL configuration parameter');
+export const postgresConfigParameterSchema = z.object({
+  /**
+   * The name of the PostgreSQL parameter
+   */
+  name: z.string(),
+  /**
+   * The data type of the parameter
+   */
+  type: z.enum(['string', 'int', 'float', 'bytes', 'enum', 'duration', 'boolean']),
+  /**
+   * Human-readable description of what the parameter controls
+   */
+  description: z.string(),
+  /**
+   * The section/category this parameter belongs to
+   */
+  section: z.string(),
+  /**
+   * Information about the acceptable range of values for this parameter
+   */
+  acceptableRange: z
+    .object({
+      /**
+       * Minimum allowed value (if applicable)
+       */
+      minValue: z.string().optional(),
+      /**
+       * Maximum allowed value (if applicable)
+       */
+      maxValue: z.string().optional(),
+      /**
+       * List of allowed enum values (if applicable)
+       */
+      enumValues: z.array(z.string()).optional()
+    })
+    .optional(),
+  /**
+   * The default value for this parameter
+   */
+  defaultValue: z.string(),
+  /**
+   * The source of the default value
+   */
+  defaultValueSource: z.enum(['postgres', 'instance_type']),
+  /**
+   * The current value of this parameter in the branch
+   */
+  currentValue: z.string(),
+  /**
+   * Link to PostgreSQL documentation for this parameter
+   */
+  documentationLink: z.string(),
+  /**
+   * Optional recommendation for this parameter (currently empty)
+   */
+  recommendation: z.string(),
+  /**
+   * Whether a database restart is required for this parameter change to take effect
+   */
+  restartRequired: z.boolean().optional()
+});
 
 /**
  * Detailed information about PostgreSQL configuration parameters for a branch
  */
-export const postgresConfigDetailsSchema = z
-  .object({
-    parameters: z
-      .array(postgresConfigParameterSchema)
-      .describe('Array of PostgreSQL configuration parameters with detailed information')
-  })
-  .describe('Detailed information about PostgreSQL configuration parameters for a branch');
+export const postgresConfigDetailsSchema = z.object({
+  /**
+   * Array of PostgreSQL configuration parameters with detailed information
+   */
+  parameters: z.array(postgresConfigParameterSchema)
+});
 
 /**
  * Metadata about a backup, used in request to create a restore. If configuration is not provided, the branch will inherit the source branch configuration.
  */
-export const restoreDetailsSchema = z
-  .object({
-    name: z.string().describe('Human-readable name of the branch'),
-    description: z.string().optional().describe('Optional description of the branch purpose or contents'),
-    scaleToZero: scaleToZeroConfigurationSchema
-      .optional()
-      .describe('Configuration for scaling branches to zero when not in use'),
-    backupConfiguration: backupConfigurationSchema
-      .optional()
-      .describe('Details about the branch continuous backup configuration'),
-    configuration: clusterConfigurationSchema
-      .optional()
-      .describe('Configuration details for a database cluster backing a branch'),
-    targetTime: z.iso
-      .datetime()
-      .optional()
-      .describe(
-        'Point in time to restore the source branch to. It must be in the recovery window that getBackup reports, from earliestRestore to latestRestore. If it is not set, the new branch is restored to the end of the archived WAL at the time the restore runs.'
-      )
-  })
-  .describe(
-    'Metadata about a backup, used in request to create a restore. If configuration is not provided, the branch will inherit the source branch configuration.'
-  );
+export const restoreDetailsSchema = z.object({
+  /**
+   * Human-readable name of the branch
+   */
+  name: z.string(),
+  /**
+   * Optional description of the branch purpose or contents
+   */
+  description: z.string().optional(),
+  /**
+   * Configuration for scaling branches to zero when not in use
+   */
+  scaleToZero: scaleToZeroConfigurationSchema.optional(),
+  /**
+   * Details about the branch continuous backup configuration
+   */
+  backupConfiguration: backupConfigurationSchema.optional(),
+  /**
+   * Configuration details for a database cluster backing a branch
+   */
+  configuration: clusterConfigurationSchema.optional(),
+  /**
+   * Point in time to restore the source branch to. It must be in the recovery window that getBackup reports, from earliestRestore to latestRestore. If it is not set, the new branch is restored to the end of the archived WAL at the time the restore runs.
+   */
+  targetTime: z.iso.datetime().optional()
+});
 
 export const installationCredentialsSchema = z.object({
-  access_token: z
-    .string()
-    .describe(
-      'Installation access token that authenticates our outbound Partner API calls to Vercel. Stored encrypted at rest.'
-    ),
-  token_type: z.string().describe('Token type (e.g. "Bearer").')
+  /**
+   * Installation access token that authenticates our outbound Partner API calls to Vercel. Stored encrypted at rest.
+   */
+  access_token: z.string(),
+  /**
+   * Token type (e.g. "Bearer").
+   */
+  token_type: z.string()
 });
 
 /**
  * The Vercel account/team installing the integration.
  */
-export const installationAccountSchema = z
-  .object({
-    name: z.string().optional().describe('Team name (absent for personal accounts).'),
-    url: z.string().describe('URL of the account on Vercel.'),
-    contact: z
-      .object({
-        email: z.string(),
-        name: z.string().optional()
-      })
-      .optional()
-      .describe('Contact details for the account.')
-  })
-  .describe('The Vercel account/team installing the integration.');
+export const installationAccountSchema = z.object({
+  /**
+   * Team name (absent for personal accounts).
+   */
+  name: z.string().optional(),
+  /**
+   * URL of the account on Vercel.
+   */
+  url: z.string(),
+  /**
+   * Contact details for the account.
+   */
+  contact: z
+    .object({
+      email: z.string(),
+      name: z.string().optional()
+    })
+    .optional()
+});
 
 export const upsertInstallationRequestSchema = z.object({
-  scopes: z.array(z.string()).describe('Scopes granted to the installation.'),
-  acceptedPolicies: z
-    .record(z.string(), z.iso.datetime())
-    .describe('Map of policy id to the acceptance timestamp (RFC 3339), e.g. {"toc": "2024-02-28T10:00:00Z"}.'),
+  /**
+   * Scopes granted to the installation.
+   */
+  scopes: z.array(z.string()),
+  /**
+   * Map of policy id to the acceptance timestamp (RFC 3339), e.g. {"toc": "2024-02-28T10:00:00Z"}.
+   */
+  acceptedPolicies: z.record(z.string(), z.iso.datetime()),
   credentials: installationCredentialsSchema,
-  account: installationAccountSchema.describe('The Vercel account/team installing the integration.')
+  /**
+   * The Vercel account/team installing the integration.
+   */
+  account: installationAccountSchema
 });
 
 export const deleteInstallationRequestSchema = z.object({
-  cascadeResourceDeletion: z
-    .boolean()
-    .optional()
-    .describe("Whether to delete the installation's resources along with the installation."),
-  reason: z.string().optional().describe('The reason for deleting the installation.')
+  /**
+   * Whether to delete the installation's resources along with the installation.
+   */
+  cascadeResourceDeletion: z.boolean().optional(),
+  /**
+   * The reason for deleting the installation.
+   */
+  reason: z.string().optional()
 });
 
 export const planDetailSchema = z.object({
@@ -1401,239 +2036,376 @@ export const planQuoteLineSchema = z.object({
 /**
  * A Vercel Marketplace billing plan. Billing SKU only; it does not change Xata entitlements.
  */
-export const billingPlanSchema = z
-  .object({
-    id: z.string().describe('Partner-provided billing plan id.'),
-    type: z.string().describe('Plan type: "subscription" or "prepayment".'),
-    name: z.string(),
-    description: z.string(),
-    scope: z
-      .string()
-      .optional()
-      .describe('Plan scope; installation-level plans require enablement on the integration.'),
-    paymentMethodRequired: z
-      .boolean()
-      .optional()
-      .describe('Subscription plans only. false means the plan is completely free.'),
-    preauthorizationAmount: z
-      .number()
-      .optional()
-      .describe('Subscription + paymentMethodRequired. Amount used to test the payment method; never charged.'),
-    initialCharge: z
-      .string()
-      .optional()
-      .describe('Subscription + paymentMethodRequired. Amount invoiced immediately at sign-up (decimal USD string).'),
-    cost: z
-      .string()
-      .optional()
-      .describe('Display cost for fixed-cost plans, e.g. "$20.00/month". Omitted for usage-based plans.'),
-    details: z.array(planDetailSchema).optional(),
-    highlightedDetails: z.array(planDetailSchema).optional(),
-    quote: z.array(planQuoteLineSchema).optional(),
-    effectiveDate: z.string().optional(),
-    disabled: z.boolean().optional()
-  })
-  .describe('A Vercel Marketplace billing plan. Billing SKU only; it does not change Xata entitlements.');
+export const billingPlanSchema = z.object({
+  /**
+   * Partner-provided billing plan id.
+   */
+  id: z.string(),
+  /**
+   * Plan type: "subscription" or "prepayment".
+   */
+  type: z.string(),
+  name: z.string(),
+  description: z.string(),
+  /**
+   * Plan scope; installation-level plans require enablement on the integration.
+   */
+  scope: z.string().optional(),
+  /**
+   * Subscription plans only. false means the plan is completely free.
+   */
+  paymentMethodRequired: z.boolean().optional(),
+  /**
+   * Subscription + paymentMethodRequired. Amount used to test the payment method; never charged.
+   */
+  preauthorizationAmount: z.number().optional(),
+  /**
+   * Subscription + paymentMethodRequired. Amount invoiced immediately at sign-up (decimal USD string).
+   */
+  initialCharge: z.string().optional(),
+  /**
+   * Display cost for fixed-cost plans, e.g. "$20.00/month". Omitted for usage-based plans.
+   */
+  cost: z.string().optional(),
+  details: z.array(planDetailSchema).optional(),
+  highlightedDetails: z.array(planDetailSchema).optional(),
+  quote: z.array(planQuoteLineSchema).optional(),
+  effectiveDate: z.string().optional(),
+  disabled: z.boolean().optional()
+});
 
 /**
  * The billing plans available for a product.
  */
-export const listBillingPlansResponseSchema = z
-  .object({
-    plans: z.array(billingPlanSchema)
-  })
-  .describe('The billing plans available for a product.');
+export const listBillingPlansResponseSchema = z.object({
+  plans: z.array(billingPlanSchema)
+});
 
 /**
  * Vercel Partner API error envelope.
  */
-export const vercelErrorSchema = z
-  .object({
-    error: z.object({
-      code: z.string().describe('Machine-readable error code (e.g. validation_error, conflict).'),
-      message: z.string().describe('Human-readable (system) error message.'),
-      user: z
-        .object({
-          message: z.string().optional().describe('User-facing error message.'),
-          url: z.string().optional().describe('URL to a help article or dashboard page for resolution.')
+export const vercelErrorSchema = z.object({
+  error: z.object({
+    /**
+     * Machine-readable error code (e.g. validation_error, conflict).
+     */
+    code: z.string(),
+    /**
+     * Human-readable (system) error message.
+     */
+    message: z.string(),
+    /**
+     * User-facing error details, if applicable.
+     */
+    user: z
+      .object({
+        /**
+         * User-facing error message.
+         */
+        message: z.string().optional(),
+        /**
+         * URL to a help article or dashboard page for resolution.
+         */
+        url: z.string().optional()
+      })
+      .optional(),
+    /**
+     * Offending fields, for validation errors.
+     */
+    fields: z
+      .array(
+        z.object({
+          key: z.string(),
+          message: z.string().optional()
         })
-        .optional()
-        .describe('User-facing error details, if applicable.'),
-      fields: z
-        .array(
-          z.object({
-            key: z.string(),
-            message: z.string().optional()
-          })
-        )
-        .optional()
-        .describe('Offending fields, for validation errors.')
-    })
+      )
+      .optional()
   })
-  .describe('Vercel Partner API error envelope.');
+});
 
 /**
  * A provisioned Vercel Marketplace resource. Matches Vercel's Partner API
  * "Get Resource" response. Secrets/connection info are returned by Provision
  * Resource, not here.
  */
-export const resourceSchema = z
-  .object({
-    id: z.string().describe('The partner-specific resource id.'),
-    productId: z.string().describe('The partner-specific product id/slug.'),
-    name: z.string().describe('User-inputted resource name.'),
-    metadata: z.looseObject({}).describe('User-inputted metadata based on the registered metadata schema.'),
-    status: z
-      .string()
-      .describe(
-        "Resource lifecycle status. One of Vercel's values: ready, pending, onboarding, suspended, resumed, uninstalled, error."
-      )
-  })
-  .describe(
-    'A provisioned Vercel Marketplace resource. Matches Vercel\'s Partner API\n"Get Resource" response. Secrets/connection info are returned by Provision\nResource, not here.\n'
-  );
+export const resourceSchema = z.object({
+  /**
+   * The partner-specific resource id.
+   */
+  id: z.string(),
+  /**
+   * The partner-specific product id/slug.
+   */
+  productId: z.string(),
+  /**
+   * User-inputted resource name.
+   */
+  name: z.string(),
+  /**
+   * User-inputted metadata based on the registered metadata schema.
+   */
+  metadata: z.looseObject({}),
+  /**
+   * Resource lifecycle status. One of Vercel's values: ready, pending, onboarding, suspended, resumed, uninstalled, error.
+   */
+  status: z.string()
+});
 
 /**
  * Vercel Provision Resource request body.
  */
-export const provisionResourceRequestSchema = z
-  .object({
-    productId: z.string().describe('The partner-specific product id/slug.'),
-    name: z.string().describe('User-inputted resource name.'),
-    metadata: z.looseObject({}).describe('User-inputted metadata based on the registered metadata schema.'),
-    billingPlanId: z.string().describe('Selected Vercel billing plan id.'),
-    externalId: z.string().optional().describe('Partner-provided identifier indicating the source of provisioning.')
-  })
-  .describe('Vercel Provision Resource request body.');
+export const provisionResourceRequestSchema = z.object({
+  /**
+   * The partner-specific product id/slug.
+   */
+  productId: z.string(),
+  /**
+   * User-inputted resource name.
+   */
+  name: z.string(),
+  /**
+   * User-inputted metadata based on the registered metadata schema.
+   */
+  metadata: z.looseObject({}),
+  /**
+   * Selected Vercel billing plan id.
+   */
+  billingPlanId: z.string(),
+  /**
+   * Partner-provided identifier indicating the source of provisioning.
+   */
+  externalId: z.string().optional()
+});
 
 /**
  * A connection secret exposed as an environment variable on connected Vercel projects.
  */
-export const secretSchema = z
-  .object({
-    name: z.string().describe('Environment variable name.'),
-    value: z.string().describe('Default value, used when no per-environment override applies.'),
-    environmentOverrides: z
-      .object({
-        development: z.string().optional(),
-        preview: z.string().optional(),
-        production: z.string().optional()
-      })
-      .optional()
-      .describe('Per-environment values that override value for that Vercel environment.')
-  })
-  .describe('A connection secret exposed as an environment variable on connected Vercel projects.');
+export const secretSchema = z.object({
+  /**
+   * Environment variable name.
+   */
+  name: z.string(),
+  /**
+   * Default value, used when no per-environment override applies.
+   */
+  value: z.string(),
+  /**
+   * Per-environment values that override value for that Vercel environment.
+   */
+  environmentOverrides: z
+    .object({
+      development: z.string().optional(),
+      preview: z.string().optional(),
+      production: z.string().optional()
+    })
+    .optional()
+});
 
 /**
  * A newly provisioned resource: the Resource fields plus the connection
  * secrets. Provision Resource is the only endpoint that returns secrets.
  */
-export const provisionedResourceSchema = z
-  .object({
-    id: z.string().describe('The partner-specific resource id.'),
-    productId: z.string().describe('The partner-specific product id/slug.'),
-    name: z.string().describe('User-inputted resource name.'),
-    metadata: z.looseObject({}).describe('User-inputted metadata based on the registered metadata schema.'),
-    status: z
-      .string()
-      .describe(
-        "Resource lifecycle status. One of Vercel's values: ready, pending, onboarding, suspended, resumed, uninstalled, error."
-      ),
-    secrets: z
-      .array(secretSchema)
-      .describe('Connection secrets that become environment variables on connected projects.')
-  })
-  .describe(
-    'A newly provisioned resource: the Resource fields plus the connection\nsecrets. Provision Resource is the only endpoint that returns secrets.\n'
-  );
+export const provisionedResourceSchema = z.object({
+  /**
+   * The partner-specific resource id.
+   */
+  id: z.string(),
+  /**
+   * The partner-specific product id/slug.
+   */
+  productId: z.string(),
+  /**
+   * User-inputted resource name.
+   */
+  name: z.string(),
+  /**
+   * User-inputted metadata based on the registered metadata schema.
+   */
+  metadata: z.looseObject({}),
+  /**
+   * Resource lifecycle status. One of Vercel's values: ready, pending, onboarding, suspended, resumed, uninstalled, error.
+   */
+  status: z.string(),
+  /**
+   * Connection secrets that become environment variables on connected projects.
+   */
+  secrets: z.array(secretSchema)
+});
 
 /**
  * Vercel Partner API error envelope.
  */
-export const resourceErrorSchema = z
-  .object({
-    error: z.object({
-      code: z.string().describe('Machine-readable error code (e.g. validation_error, conflict).'),
-      message: z.string().describe('Human-readable (system) error message.'),
-      user: z
-        .object({
-          message: z.string().optional().describe('User-facing error message.'),
-          url: z.string().optional().describe('URL to a help article or dashboard page for resolution.')
+export const resourceErrorSchema = z.object({
+  error: z.object({
+    /**
+     * Machine-readable error code (e.g. validation_error, conflict).
+     */
+    code: z.string(),
+    /**
+     * Human-readable (system) error message.
+     */
+    message: z.string(),
+    /**
+     * User-facing error details, if applicable.
+     */
+    user: z
+      .object({
+        /**
+         * User-facing error message.
+         */
+        message: z.string().optional(),
+        /**
+         * URL to a help article or dashboard page for resolution.
+         */
+        url: z.string().optional()
+      })
+      .optional(),
+    /**
+     * Field-level validation errors, for 400 responses.
+     */
+    fields: z
+      .array(
+        z.object({
+          /**
+           * The metadata field the error applies to.
+           */
+          key: z.string(),
+          /**
+           * Validation message for this field.
+           */
+          message: z.string().optional()
         })
-        .optional()
-        .describe('User-facing error details, if applicable.'),
-      fields: z
-        .array(
-          z.object({
-            key: z.string().describe('The metadata field the error applies to.'),
-            message: z.string().optional().describe('Validation message for this field.')
-          })
-        )
-        .optional()
-        .describe('Field-level validation errors, for 400 responses.')
-    })
+      )
+      .optional()
   })
-  .describe('Vercel Partner API error envelope.');
-
-export const badRequestErrorSchema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
 });
 
-export const authErrorSchema = z
-  .object({
-    id: z.string().optional().describe('Error identifier for tracking and debugging'),
-    message: z.string().describe('Human-readable error message explaining the issue')
-  })
-  .meta({ examples: [{ message: 'invalid API key' }] });
+export const badRequestErrorSchema = z.object({
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
+});
+
+/**
+ * @example {"message":"invalid API key"}
+ */
+export const authErrorSchema = z.object({
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
+});
 
 export const simpleErrorSchema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const genericErrorSchema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const authorizationErrorSchema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the authentication or authorization issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the authentication or authorization issue
+   */
+  message: z.string()
 });
 
 export const preconditionFailedErrorSchema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the precondition failure')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the precondition failure
+   */
+  message: z.string()
 });
 
 export const getOrganizationsListStatus200Schema = z.object({
-  organizations: z
-    .array(
-      z.object({
-        id: organizationIDSchema.describe('Unique identifier for the organization'),
-        name: z.string().describe('Human-readable name of the organization'),
-        status: organizationStatusSchema.describe('Current status of the organization')
-      })
-    )
-    .describe('List of organizations the user has access to')
+  /**
+   * List of organizations the user has access to
+   */
+  organizations: z.array(
+    z.object({
+      /**
+       * OrganizationID
+       * Unique identifier for the organization
+       */
+      id: organizationIDSchema,
+      /**
+       * Human-readable name of the organization
+       */
+      name: z.string(),
+      /**
+       * Current status of the organization
+       */
+      status: organizationStatusSchema
+    })
+  )
 });
 
 export const getOrganizationsListStatus400Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
-export const getOrganizationsListStatus401Schema = z
-  .object({
-    id: z.string().optional().describe('Error identifier for tracking and debugging'),
-    message: z.string().describe('Human-readable error message explaining the issue')
-  })
-  .meta({ examples: [{ message: 'invalid API key' }] });
+/**
+ * @example {"message":"invalid API key"}
+ */
+export const getOrganizationsListStatus401Schema = z.object({
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
+});
 
 export const getOrganizationsListStatus404Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const getOrganizationsListStatus5xxSchema = z.unknown();
@@ -1647,25 +2419,45 @@ export const getOrganizationsListErrorSchema = z.union([
   getOrganizationsListStatus5xxSchema
 ]);
 
-export const createOrganizationStatus201Schema = organizationSchema.describe(
-  'Organization details including ID and name'
-);
+/**
+ * Organization details including ID and name
+ */
+export const createOrganizationStatus201Schema = organizationSchema;
 
 export const createOrganizationStatus400Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
-export const createOrganizationStatus401Schema = z
-  .object({
-    id: z.string().optional().describe('Error identifier for tracking and debugging'),
-    message: z.string().describe('Human-readable error message explaining the issue')
-  })
-  .meta({ examples: [{ message: 'invalid API key' }] });
+/**
+ * @example {"message":"invalid API key"}
+ */
+export const createOrganizationStatus401Schema = z.object({
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
+});
 
 export const createOrganizationStatus404Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const createOrganizationStatus5xxSchema = z.unknown();
@@ -1679,38 +2471,69 @@ export const createOrganizationErrorSchema = z.union([
   createOrganizationStatus5xxSchema
 ]);
 
-export const createOrganizationBodySchema = createOrganizationRequestSchema
-  .optional()
-  .describe('Request payload for creating a new organization');
+/**
+ * Request payload for creating a new organization
+ */
+export const createOrganizationBodySchema = createOrganizationRequestSchema.optional();
 
-export const getOrganizationPathOrganizationIDSchema = organizationIDSchema.describe(
-  'Unique identifier for a specific organization'
-);
+/**
+ * Unique identifier for a specific organization
+ */
+export const getOrganizationPathOrganizationIDSchema = organizationIDSchema;
 
-export const getOrganizationStatus200Schema = organizationSchema.describe('Organization details including ID and name');
+/**
+ * Organization details including ID and name
+ */
+export const getOrganizationStatus200Schema = organizationSchema;
 
 export const getOrganizationStatus400Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
-export const getOrganizationStatus401Schema = z
-  .object({
-    id: z.string().optional().describe('Error identifier for tracking and debugging'),
-    message: z.string().describe('Human-readable error message explaining the issue')
-  })
-  .meta({ examples: [{ message: 'invalid API key' }] });
+/**
+ * @example {"message":"invalid API key"}
+ */
+export const getOrganizationStatus401Schema = z.object({
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
+});
 
-export const getOrganizationStatus403Schema = z
-  .object({
-    id: z.string().optional().describe('Error identifier for tracking and debugging'),
-    message: z.string().describe('Human-readable error message explaining the issue')
-  })
-  .meta({ examples: [{ message: 'invalid API key' }] });
+/**
+ * @example {"message":"invalid API key"}
+ */
+export const getOrganizationStatus403Schema = z.object({
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
+});
 
 export const getOrganizationStatus404Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const getOrganizationStatus5xxSchema = z.unknown();
@@ -1729,36 +2552,64 @@ export const getOrganizationPathSchema = z.object({
   organizationID: getOrganizationPathOrganizationIDSchema
 });
 
-export const updateOrganizationPathOrganizationIDSchema = organizationIDSchema.describe(
-  'Unique identifier for a specific organization'
-);
+/**
+ * Unique identifier for a specific organization
+ */
+export const updateOrganizationPathOrganizationIDSchema = organizationIDSchema;
 
-export const updateOrganizationStatus200Schema = organizationSchema.describe(
-  'Organization details including ID and name'
-);
+/**
+ * Organization details including ID and name
+ */
+export const updateOrganizationStatus200Schema = organizationSchema;
 
 export const updateOrganizationStatus400Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
-export const updateOrganizationStatus401Schema = z
-  .object({
-    id: z.string().optional().describe('Error identifier for tracking and debugging'),
-    message: z.string().describe('Human-readable error message explaining the issue')
-  })
-  .meta({ examples: [{ message: 'invalid API key' }] });
+/**
+ * @example {"message":"invalid API key"}
+ */
+export const updateOrganizationStatus401Schema = z.object({
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
+});
 
-export const updateOrganizationStatus403Schema = z
-  .object({
-    id: z.string().optional().describe('Error identifier for tracking and debugging'),
-    message: z.string().describe('Human-readable error message explaining the issue')
-  })
-  .meta({ examples: [{ message: 'invalid API key' }] });
+/**
+ * @example {"message":"invalid API key"}
+ */
+export const updateOrganizationStatus403Schema = z.object({
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
+});
 
 export const updateOrganizationStatus404Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const updateOrganizationStatus5xxSchema = z.unknown();
@@ -1775,8 +2626,15 @@ export const updateOrganizationErrorSchema = z.union([
 
 export const updateOrganizationBodySchema = z
   .object({
-    id: organizationIDSchema.optional().describe('Unique identifier for the organization to update'),
-    name: z.string().optional().describe('New name for the organization')
+    /**
+     * OrganizationID
+     * Unique identifier for the organization to update
+     */
+    id: organizationIDSchema.optional(),
+    /**
+     * New name for the organization
+     */
+    name: z.string().optional()
   })
   .optional();
 
@@ -1784,34 +2642,61 @@ export const updateOrganizationPathSchema = z.object({
   organizationID: updateOrganizationPathOrganizationIDSchema
 });
 
-export const deleteOrganizationPathOrganizationIDSchema = organizationIDSchema.describe(
-  'Unique identifier for a specific organization'
-);
+/**
+ * Unique identifier for a specific organization
+ */
+export const deleteOrganizationPathOrganizationIDSchema = organizationIDSchema;
 
 export const deleteOrganizationStatus204Schema = z.unknown();
 
 export const deleteOrganizationStatus400Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
-export const deleteOrganizationStatus401Schema = z
-  .object({
-    id: z.string().optional().describe('Error identifier for tracking and debugging'),
-    message: z.string().describe('Human-readable error message explaining the issue')
-  })
-  .meta({ examples: [{ message: 'invalid API key' }] });
+/**
+ * @example {"message":"invalid API key"}
+ */
+export const deleteOrganizationStatus401Schema = z.object({
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
+});
 
-export const deleteOrganizationStatus403Schema = z
-  .object({
-    id: z.string().optional().describe('Error identifier for tracking and debugging'),
-    message: z.string().describe('Human-readable error message explaining the issue')
-  })
-  .meta({ examples: [{ message: 'invalid API key' }] });
+/**
+ * @example {"message":"invalid API key"}
+ */
+export const deleteOrganizationStatus403Schema = z.object({
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
+});
 
 export const deleteOrganizationStatus404Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const deleteOrganizationStatus5xxSchema = z.unknown();
@@ -1830,36 +2715,66 @@ export const deleteOrganizationPathSchema = z.object({
   organizationID: deleteOrganizationPathOrganizationIDSchema
 });
 
-export const listOrganizationAPIKeysPathOrganizationIDSchema = organizationIDSchema.describe(
-  'Unique identifier for a specific organization'
-);
+/**
+ * Unique identifier for a specific organization
+ */
+export const listOrganizationAPIKeysPathOrganizationIDSchema = organizationIDSchema;
 
 export const listOrganizationAPIKeysStatus200Schema = z.object({
-  keys: z.array(APIKeyPreviewSchema).describe('Array of API keys for the organization')
+  /**
+   * Array of API keys for the organization
+   */
+  keys: z.array(APIKeyPreviewSchema)
 });
 
 export const listOrganizationAPIKeysStatus400Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
-export const listOrganizationAPIKeysStatus401Schema = z
-  .object({
-    id: z.string().optional().describe('Error identifier for tracking and debugging'),
-    message: z.string().describe('Human-readable error message explaining the issue')
-  })
-  .meta({ examples: [{ message: 'invalid API key' }] });
+/**
+ * @example {"message":"invalid API key"}
+ */
+export const listOrganizationAPIKeysStatus401Schema = z.object({
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
+});
 
-export const listOrganizationAPIKeysStatus403Schema = z
-  .object({
-    id: z.string().optional().describe('Error identifier for tracking and debugging'),
-    message: z.string().describe('Human-readable error message explaining the issue')
-  })
-  .meta({ examples: [{ message: 'invalid API key' }] });
+/**
+ * @example {"message":"invalid API key"}
+ */
+export const listOrganizationAPIKeysStatus403Schema = z.object({
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
+});
 
 export const listOrganizationAPIKeysStatus404Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const listOrganizationAPIKeysStatus5xxSchema = z.unknown();
@@ -1878,9 +2793,10 @@ export const listOrganizationAPIKeysPathSchema = z.object({
   organizationID: listOrganizationAPIKeysPathOrganizationIDSchema
 });
 
-export const createOrganizationAPIKeyPathOrganizationIDSchema = organizationIDSchema.describe(
-  'Unique identifier for a specific organization'
-);
+/**
+ * Unique identifier for a specific organization
+ */
+export const createOrganizationAPIKeyPathOrganizationIDSchema = organizationIDSchema;
 
 export const createOrganizationAPIKeyStatus201Schema = z.object({
   key: fullAPIKeySchema
@@ -1898,27 +2814,47 @@ export const createOrganizationAPIKeyPathSchema = z.object({
   organizationID: createOrganizationAPIKeyPathOrganizationIDSchema
 });
 
-export const deleteOrganizationAPIKeysPathOrganizationIDSchema = organizationIDSchema.describe(
-  'Unique identifier for a specific organization'
-);
+/**
+ * Unique identifier for a specific organization
+ */
+export const deleteOrganizationAPIKeysPathOrganizationIDSchema = organizationIDSchema;
 
 export const deleteOrganizationAPIKeysStatus204Schema = z.unknown();
 
 export const deleteOrganizationAPIKeysStatus400Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
-export const deleteOrganizationAPIKeysStatus401Schema = z
-  .object({
-    id: z.string().optional().describe('Error identifier for tracking and debugging'),
-    message: z.string().describe('Human-readable error message explaining the issue')
-  })
-  .meta({ examples: [{ message: 'invalid API key' }] });
+/**
+ * @example {"message":"invalid API key"}
+ */
+export const deleteOrganizationAPIKeysStatus401Schema = z.object({
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
+});
 
 export const deleteOrganizationAPIKeysStatus404Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const deleteOrganizationAPIKeysResponseSchema = deleteOrganizationAPIKeysStatus204Schema;
@@ -1930,16 +2866,20 @@ export const deleteOrganizationAPIKeysErrorSchema = z.union([
 ]);
 
 export const deleteOrganizationAPIKeysBodySchema = z.object({
-  ids: z.array(z.string()).max(50).describe('Array of API key IDs to delete')
+  /**
+   * Array of API key IDs to delete
+   */
+  ids: z.array(z.string()).max(50)
 });
 
 export const deleteOrganizationAPIKeysPathSchema = z.object({
   organizationID: deleteOrganizationAPIKeysPathOrganizationIDSchema
 });
 
-export const listOrganizationMembersPathOrganizationIDSchema = organizationIDSchema.describe(
-  'Unique identifier for a specific organization'
-);
+/**
+ * Unique identifier for a specific organization
+ */
+export const listOrganizationMembersPathOrganizationIDSchema = organizationIDSchema;
 
 export const listOrganizationMembersStatus200Schema = z.object({
   members: z.array(organizationMemberSchema)
@@ -1951,24 +2891,38 @@ export const listOrganizationMembersPathSchema = z.object({
   organizationID: listOrganizationMembersPathOrganizationIDSchema
 });
 
-export const removeOrganizationMemberPathOrganizationIDSchema = organizationIDSchema.describe(
-  'Unique identifier for a specific organization'
-);
+/**
+ * Unique identifier for a specific organization
+ */
+export const removeOrganizationMemberPathOrganizationIDSchema = organizationIDSchema;
 
-export const removeOrganizationMemberPathUserIDSchema = userIDSchema.describe(
-  'Unique identifier for a specific user account'
-);
+/**
+ * Unique identifier for a specific user account
+ */
+export const removeOrganizationMemberPathUserIDSchema = userIDSchema;
 
 export const removeOrganizationMemberStatus204Schema = z.unknown();
 
 export const removeOrganizationMemberStatus400Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const removeOrganizationMemberStatus409Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const removeOrganizationMemberResponseSchema = removeOrganizationMemberStatus204Schema;
@@ -1983,31 +2937,52 @@ export const removeOrganizationMemberPathSchema = z.object({
   userID: removeOrganizationMemberPathUserIDSchema
 });
 
-export const listOrganizationRolesPathOrganizationIDSchema = organizationIDSchema.describe(
-  'Unique identifier for a specific organization'
-);
+/**
+ * Unique identifier for a specific organization
+ */
+export const listOrganizationRolesPathOrganizationIDSchema = organizationIDSchema;
 
 export const listOrganizationRolesStatus200Schema = z.object({
   roles: z.array(organizationRoleSchema)
 });
 
-export const listOrganizationRolesStatus401Schema = z
-  .object({
-    id: z.string().optional().describe('Error identifier for tracking and debugging'),
-    message: z.string().describe('Human-readable error message explaining the issue')
-  })
-  .meta({ examples: [{ message: 'invalid API key' }] });
+/**
+ * @example {"message":"invalid API key"}
+ */
+export const listOrganizationRolesStatus401Schema = z.object({
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
+});
 
-export const listOrganizationRolesStatus403Schema = z
-  .object({
-    id: z.string().optional().describe('Error identifier for tracking and debugging'),
-    message: z.string().describe('Human-readable error message explaining the issue')
-  })
-  .meta({ examples: [{ message: 'invalid API key' }] });
+/**
+ * @example {"message":"invalid API key"}
+ */
+export const listOrganizationRolesStatus403Schema = z.object({
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
+});
 
 export const listOrganizationRolesStatus404Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const listOrganizationRolesStatus5xxSchema = z.unknown();
@@ -2025,43 +3000,77 @@ export const listOrganizationRolesPathSchema = z.object({
   organizationID: listOrganizationRolesPathOrganizationIDSchema
 });
 
-export const setOrganizationMemberRolePathOrganizationIDSchema = organizationIDSchema.describe(
-  'Unique identifier for a specific organization'
-);
+/**
+ * Unique identifier for a specific organization
+ */
+export const setOrganizationMemberRolePathOrganizationIDSchema = organizationIDSchema;
 
-export const setOrganizationMemberRolePathUserIDSchema = userIDSchema.describe(
-  'Unique identifier for a specific user account'
-);
+/**
+ * Unique identifier for a specific user account
+ */
+export const setOrganizationMemberRolePathUserIDSchema = userIDSchema;
 
 export const setOrganizationMemberRoleStatus204Schema = z.unknown();
 
 export const setOrganizationMemberRoleStatus400Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
-export const setOrganizationMemberRoleStatus401Schema = z
-  .object({
-    id: z.string().optional().describe('Error identifier for tracking and debugging'),
-    message: z.string().describe('Human-readable error message explaining the issue')
-  })
-  .meta({ examples: [{ message: 'invalid API key' }] });
+/**
+ * @example {"message":"invalid API key"}
+ */
+export const setOrganizationMemberRoleStatus401Schema = z.object({
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
+});
 
-export const setOrganizationMemberRoleStatus403Schema = z
-  .object({
-    id: z.string().optional().describe('Error identifier for tracking and debugging'),
-    message: z.string().describe('Human-readable error message explaining the issue')
-  })
-  .meta({ examples: [{ message: 'invalid API key' }] });
+/**
+ * @example {"message":"invalid API key"}
+ */
+export const setOrganizationMemberRoleStatus403Schema = z.object({
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
+});
 
 export const setOrganizationMemberRoleStatus404Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const setOrganizationMemberRoleStatus409Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const setOrganizationMemberRoleStatus5xxSchema = z.unknown();
@@ -2077,106 +3086,108 @@ export const setOrganizationMemberRoleErrorSchema = z.union([
   setOrganizationMemberRoleStatus5xxSchema
 ]);
 
-export const setOrganizationMemberRoleBodySchema = setOrganizationMemberRoleRequestSchema.describe(
-  'Request payload for setting the role of an organization member'
-);
+/**
+ * Request payload for setting the role of an organization member
+ */
+export const setOrganizationMemberRoleBodySchema = setOrganizationMemberRoleRequestSchema;
 
 export const setOrganizationMemberRolePathSchema = z.object({
   organizationID: setOrganizationMemberRolePathOrganizationIDSchema,
   userID: setOrganizationMemberRolePathUserIDSchema
 });
 
-export const listOrganizationInvitationsPathOrganizationIDSchema = organizationIDSchema.describe(
-  'Unique identifier for a specific organization'
-);
+/**
+ * Unique identifier for a specific organization
+ */
+export const listOrganizationInvitationsPathOrganizationIDSchema = organizationIDSchema;
 
 /**
  * Filter invitations by status
  */
-export const listOrganizationInvitationsQueryStatusSchema = z
-  .enum(['pending', 'expired'])
-  .optional()
-  .describe('Filter invitations by status');
+export const listOrganizationInvitationsQueryStatusSchema = z.enum(['pending', 'expired']).optional();
 
 /**
  * Filter invitations by email address
  */
-export const listOrganizationInvitationsQueryEmailSchema = z
-  .string()
-  .optional()
-  .describe('Filter invitations by email address');
+export const listOrganizationInvitationsQueryEmailSchema = z.string().optional();
 
 /**
  * Filter invitations by first name
  */
-export const listOrganizationInvitationsQueryFirstNameSchema = z
-  .string()
-  .optional()
-  .describe('Filter invitations by first name');
+export const listOrganizationInvitationsQueryFirstNameSchema = z.string().optional();
 
 /**
  * Filter invitations by last name
  */
-export const listOrganizationInvitationsQueryLastNameSchema = z
-  .string()
-  .optional()
-  .describe('Filter invitations by last name');
+export const listOrganizationInvitationsQueryLastNameSchema = z.string().optional();
 
 /**
  * Search invitations by email or name
  */
-export const listOrganizationInvitationsQuerySearchSchema = z
-  .string()
-  .optional()
-  .describe('Search invitations by email or name');
+export const listOrganizationInvitationsQuerySearchSchema = z.string().optional();
 
 /**
  * Index of the first result to return (0-based offset for pagination)
  */
-export const listOrganizationInvitationsQueryFirstSchema = z
-  .int()
-  .min(0)
-  .optional()
-  .default(0)
-  .describe('Index of the first result to return (0-based offset for pagination)');
+export const listOrganizationInvitationsQueryFirstSchema = z.int().min(0).optional().default(0);
 
 /**
  * Maximum number of results to return
  */
-export const listOrganizationInvitationsQueryMaxSchema = z
-  .int()
-  .min(1)
-  .max(100)
-  .optional()
-  .default(100)
-  .describe('Maximum number of results to return');
+export const listOrganizationInvitationsQueryMaxSchema = z.int().min(1).max(100).optional().default(100);
 
 export const listOrganizationInvitationsStatus200Schema = z.object({
   invitations: z.array(organizationInvitationSchema)
 });
 
 export const listOrganizationInvitationsStatus400Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
-export const listOrganizationInvitationsStatus401Schema = z
-  .object({
-    id: z.string().optional().describe('Error identifier for tracking and debugging'),
-    message: z.string().describe('Human-readable error message explaining the issue')
-  })
-  .meta({ examples: [{ message: 'invalid API key' }] });
+/**
+ * @example {"message":"invalid API key"}
+ */
+export const listOrganizationInvitationsStatus401Schema = z.object({
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
+});
 
-export const listOrganizationInvitationsStatus403Schema = z
-  .object({
-    id: z.string().optional().describe('Error identifier for tracking and debugging'),
-    message: z.string().describe('Human-readable error message explaining the issue')
-  })
-  .meta({ examples: [{ message: 'invalid API key' }] });
+/**
+ * @example {"message":"invalid API key"}
+ */
+export const listOrganizationInvitationsStatus403Schema = z.object({
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
+});
 
 export const listOrganizationInvitationsStatus404Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const listOrganizationInvitationsStatus5xxSchema = z.unknown();
@@ -2205,39 +3216,72 @@ export const listOrganizationInvitationsQuerySchema = z.object({
   max: listOrganizationInvitationsQueryMaxSchema
 });
 
-export const createOrganizationInvitationPathOrganizationIDSchema = organizationIDSchema.describe(
-  'Unique identifier for a specific organization'
-);
+/**
+ * Unique identifier for a specific organization
+ */
+export const createOrganizationInvitationPathOrganizationIDSchema = organizationIDSchema;
 
 export const createOrganizationInvitationStatus201Schema = z.unknown();
 
 export const createOrganizationInvitationStatus400Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
-export const createOrganizationInvitationStatus401Schema = z
-  .object({
-    id: z.string().optional().describe('Error identifier for tracking and debugging'),
-    message: z.string().describe('Human-readable error message explaining the issue')
-  })
-  .meta({ examples: [{ message: 'invalid API key' }] });
+/**
+ * @example {"message":"invalid API key"}
+ */
+export const createOrganizationInvitationStatus401Schema = z.object({
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
+});
 
-export const createOrganizationInvitationStatus403Schema = z
-  .object({
-    id: z.string().optional().describe('Error identifier for tracking and debugging'),
-    message: z.string().describe('Human-readable error message explaining the issue')
-  })
-  .meta({ examples: [{ message: 'invalid API key' }] });
+/**
+ * @example {"message":"invalid API key"}
+ */
+export const createOrganizationInvitationStatus403Schema = z.object({
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
+});
 
 export const createOrganizationInvitationStatus404Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const createOrganizationInvitationStatus409Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const createOrganizationInvitationStatus5xxSchema = z.unknown();
@@ -2259,41 +3303,66 @@ export const createOrganizationInvitationPathSchema = z.object({
   organizationID: createOrganizationInvitationPathOrganizationIDSchema
 });
 
-export const getOrganizationInvitationPathOrganizationIDSchema = organizationIDSchema.describe(
-  'Unique identifier for a specific organization'
-);
+/**
+ * Unique identifier for a specific organization
+ */
+export const getOrganizationInvitationPathOrganizationIDSchema = organizationIDSchema;
 
 /**
  * Unique identifier for an invitation
  */
-export const getOrganizationInvitationPathInvitationIDSchema = z
-  .string()
-  .describe('Unique identifier for an invitation');
+export const getOrganizationInvitationPathInvitationIDSchema = z.string();
 
 export const getOrganizationInvitationStatus200Schema = organizationInvitationSchema;
 
 export const getOrganizationInvitationStatus400Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
-export const getOrganizationInvitationStatus401Schema = z
-  .object({
-    id: z.string().optional().describe('Error identifier for tracking and debugging'),
-    message: z.string().describe('Human-readable error message explaining the issue')
-  })
-  .meta({ examples: [{ message: 'invalid API key' }] });
+/**
+ * @example {"message":"invalid API key"}
+ */
+export const getOrganizationInvitationStatus401Schema = z.object({
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
+});
 
-export const getOrganizationInvitationStatus403Schema = z
-  .object({
-    id: z.string().optional().describe('Error identifier for tracking and debugging'),
-    message: z.string().describe('Human-readable error message explaining the issue')
-  })
-  .meta({ examples: [{ message: 'invalid API key' }] });
+/**
+ * @example {"message":"invalid API key"}
+ */
+export const getOrganizationInvitationStatus403Schema = z.object({
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
+});
 
 export const getOrganizationInvitationStatus404Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const getOrganizationInvitationStatus5xxSchema = z.unknown();
@@ -2313,41 +3382,66 @@ export const getOrganizationInvitationPathSchema = z.object({
   invitationID: getOrganizationInvitationPathInvitationIDSchema
 });
 
-export const deleteOrganizationInvitationPathOrganizationIDSchema = organizationIDSchema.describe(
-  'Unique identifier for a specific organization'
-);
+/**
+ * Unique identifier for a specific organization
+ */
+export const deleteOrganizationInvitationPathOrganizationIDSchema = organizationIDSchema;
 
 /**
  * Unique identifier for an invitation
  */
-export const deleteOrganizationInvitationPathInvitationIDSchema = z
-  .string()
-  .describe('Unique identifier for an invitation');
+export const deleteOrganizationInvitationPathInvitationIDSchema = z.string();
 
 export const deleteOrganizationInvitationStatus204Schema = z.unknown();
 
 export const deleteOrganizationInvitationStatus400Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
-export const deleteOrganizationInvitationStatus401Schema = z
-  .object({
-    id: z.string().optional().describe('Error identifier for tracking and debugging'),
-    message: z.string().describe('Human-readable error message explaining the issue')
-  })
-  .meta({ examples: [{ message: 'invalid API key' }] });
+/**
+ * @example {"message":"invalid API key"}
+ */
+export const deleteOrganizationInvitationStatus401Schema = z.object({
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
+});
 
-export const deleteOrganizationInvitationStatus403Schema = z
-  .object({
-    id: z.string().optional().describe('Error identifier for tracking and debugging'),
-    message: z.string().describe('Human-readable error message explaining the issue')
-  })
-  .meta({ examples: [{ message: 'invalid API key' }] });
+/**
+ * @example {"message":"invalid API key"}
+ */
+export const deleteOrganizationInvitationStatus403Schema = z.object({
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
+});
 
 export const deleteOrganizationInvitationStatus404Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const deleteOrganizationInvitationStatus5xxSchema = z.unknown();
@@ -2367,41 +3461,66 @@ export const deleteOrganizationInvitationPathSchema = z.object({
   invitationID: deleteOrganizationInvitationPathInvitationIDSchema
 });
 
-export const resendOrganizationInvitationPathOrganizationIDSchema = organizationIDSchema.describe(
-  'Unique identifier for a specific organization'
-);
+/**
+ * Unique identifier for a specific organization
+ */
+export const resendOrganizationInvitationPathOrganizationIDSchema = organizationIDSchema;
 
 /**
  * Unique identifier for an invitation
  */
-export const resendOrganizationInvitationPathInvitationIDSchema = z
-  .string()
-  .describe('Unique identifier for an invitation');
+export const resendOrganizationInvitationPathInvitationIDSchema = z.string();
 
 export const resendOrganizationInvitationStatus204Schema = z.unknown();
 
 export const resendOrganizationInvitationStatus400Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
-export const resendOrganizationInvitationStatus401Schema = z
-  .object({
-    id: z.string().optional().describe('Error identifier for tracking and debugging'),
-    message: z.string().describe('Human-readable error message explaining the issue')
-  })
-  .meta({ examples: [{ message: 'invalid API key' }] });
+/**
+ * @example {"message":"invalid API key"}
+ */
+export const resendOrganizationInvitationStatus401Schema = z.object({
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
+});
 
-export const resendOrganizationInvitationStatus403Schema = z
-  .object({
-    id: z.string().optional().describe('Error identifier for tracking and debugging'),
-    message: z.string().describe('Human-readable error message explaining the issue')
-  })
-  .meta({ examples: [{ message: 'invalid API key' }] });
+/**
+ * @example {"message":"invalid API key"}
+ */
+export const resendOrganizationInvitationStatus403Schema = z.object({
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
+});
 
 export const resendOrganizationInvitationStatus404Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const resendOrganizationInvitationStatus5xxSchema = z.unknown();
@@ -2421,34 +3540,61 @@ export const resendOrganizationInvitationPathSchema = z.object({
   invitationID: resendOrganizationInvitationPathInvitationIDSchema
 });
 
-export const requestOrganizationDeletionPathOrganizationIDSchema = organizationIDSchema.describe(
-  'Unique identifier for a specific organization'
-);
+/**
+ * Unique identifier for a specific organization
+ */
+export const requestOrganizationDeletionPathOrganizationIDSchema = organizationIDSchema;
 
 export const requestOrganizationDeletionStatus202Schema = z.unknown();
 
 export const requestOrganizationDeletionStatus400Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
-export const requestOrganizationDeletionStatus401Schema = z
-  .object({
-    id: z.string().optional().describe('Error identifier for tracking and debugging'),
-    message: z.string().describe('Human-readable error message explaining the issue')
-  })
-  .meta({ examples: [{ message: 'invalid API key' }] });
+/**
+ * @example {"message":"invalid API key"}
+ */
+export const requestOrganizationDeletionStatus401Schema = z.object({
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
+});
 
-export const requestOrganizationDeletionStatus403Schema = z
-  .object({
-    id: z.string().optional().describe('Error identifier for tracking and debugging'),
-    message: z.string().describe('Human-readable error message explaining the issue')
-  })
-  .meta({ examples: [{ message: 'invalid API key' }] });
+/**
+ * @example {"message":"invalid API key"}
+ */
+export const requestOrganizationDeletionStatus403Schema = z.object({
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
+});
 
 export const requestOrganizationDeletionStatus409Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const requestOrganizationDeletionStatus5xxSchema = z.unknown();
@@ -2467,27 +3613,43 @@ export const requestOrganizationDeletionPathSchema = z.object({
   organizationID: requestOrganizationDeletionPathOrganizationIDSchema
 });
 
-export const getOrganizationMembershipLimitsPathOrganizationIDSchema = organizationIDSchema.describe(
-  'Unique identifier for a specific organization'
-);
+/**
+ * Unique identifier for a specific organization
+ */
+export const getOrganizationMembershipLimitsPathOrganizationIDSchema = organizationIDSchema;
 
-export const getOrganizationMembershipLimitsStatus200Schema = organizationMembershipLimitsSchema.describe(
-  'Membership limits for an organization'
-);
+/**
+ * Membership limits for an organization
+ */
+export const getOrganizationMembershipLimitsStatus200Schema = organizationMembershipLimitsSchema;
 
-export const getOrganizationMembershipLimitsStatus401Schema = z
-  .object({
-    id: z.string().optional().describe('Error identifier for tracking and debugging'),
-    message: z.string().describe('Human-readable error message explaining the issue')
-  })
-  .meta({ examples: [{ message: 'invalid API key' }] });
+/**
+ * @example {"message":"invalid API key"}
+ */
+export const getOrganizationMembershipLimitsStatus401Schema = z.object({
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
+});
 
-export const getOrganizationMembershipLimitsStatus403Schema = z
-  .object({
-    id: z.string().optional().describe('Error identifier for tracking and debugging'),
-    message: z.string().describe('Human-readable error message explaining the issue')
-  })
-  .meta({ examples: [{ message: 'invalid API key' }] });
+/**
+ * @example {"message":"invalid API key"}
+ */
+export const getOrganizationMembershipLimitsStatus403Schema = z.object({
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
+});
 
 export const getOrganizationMembershipLimitsStatus5xxSchema = z.unknown();
 
@@ -2503,22 +3665,34 @@ export const getOrganizationMembershipLimitsPathSchema = z.object({
   organizationID: getOrganizationMembershipLimitsPathOrganizationIDSchema
 });
 
-export const getOrganizationSSOPathOrganizationIDSchema = organizationIDSchema.describe(
-  'Unique identifier for a specific organization'
-);
+/**
+ * Unique identifier for a specific organization
+ */
+export const getOrganizationSSOPathOrganizationIDSchema = organizationIDSchema;
 
-export const getOrganizationSSOStatus200Schema = organizationSSOSchema.describe(
-  "An organization's single sign-on setup, as one identity provider per verified email domain."
-);
+/**
+ * An organization's single sign-on setup, as one identity provider per verified email domain.
+ */
+export const getOrganizationSSOStatus200Schema = organizationSSOSchema;
 
-export const getOrganizationSSOStatus401Schema = z
-  .object({
-    id: z.string().optional().describe('Error identifier for tracking and debugging'),
-    message: z.string().describe('Human-readable error message explaining the issue')
-  })
-  .meta({ examples: [{ message: 'invalid API key' }] });
+/**
+ * @example {"message":"invalid API key"}
+ */
+export const getOrganizationSSOStatus401Schema = z.object({
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
+});
 
-export const getOrganizationSSOStatus403Schema = authErrorResponseSchema.describe('Error response');
+/**
+ * Error response
+ */
+export const getOrganizationSSOStatus403Schema = authErrorResponseSchema;
 
 export const getOrganizationSSOStatus5xxSchema = z.unknown();
 
@@ -2534,29 +3708,50 @@ export const getOrganizationSSOPathSchema = z.object({
   organizationID: getOrganizationSSOPathOrganizationIDSchema
 });
 
-export const claimOrganizationSSODomainPathOrganizationIDSchema = organizationIDSchema.describe(
-  'Unique identifier for a specific organization'
-);
+/**
+ * Unique identifier for a specific organization
+ */
+export const claimOrganizationSSODomainPathOrganizationIDSchema = organizationIDSchema;
 
-export const claimOrganizationSSODomainStatus201Schema = organizationSSODomainSchema.describe(
-  'An email domain claimed by an organization for SSO'
-);
+/**
+ * An email domain claimed by an organization for SSO
+ */
+export const claimOrganizationSSODomainStatus201Schema = organizationSSODomainSchema;
 
 export const claimOrganizationSSODomainStatus400Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
-export const claimOrganizationSSODomainStatus401Schema = z
-  .object({
-    id: z.string().optional().describe('Error identifier for tracking and debugging'),
-    message: z.string().describe('Human-readable error message explaining the issue')
-  })
-  .meta({ examples: [{ message: 'invalid API key' }] });
+/**
+ * @example {"message":"invalid API key"}
+ */
+export const claimOrganizationSSODomainStatus401Schema = z.object({
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
+});
 
-export const claimOrganizationSSODomainStatus403Schema = authErrorResponseSchema.describe('Error response');
+/**
+ * Error response
+ */
+export const claimOrganizationSSODomainStatus403Schema = authErrorResponseSchema;
 
-export const claimOrganizationSSODomainStatus409Schema = authErrorResponseSchema.describe('Error response');
+/**
+ * Error response
+ */
+export const claimOrganizationSSODomainStatus409Schema = authErrorResponseSchema;
 
 export const claimOrganizationSSODomainStatus5xxSchema = z.unknown();
 
@@ -2570,35 +3765,50 @@ export const claimOrganizationSSODomainErrorSchema = z.union([
   claimOrganizationSSODomainStatus5xxSchema
 ]);
 
-export const claimOrganizationSSODomainBodySchema = claimOrganizationSSODomainRequestSchema.describe(
-  'Request payload for claiming an email domain for SSO'
-);
+/**
+ * Request payload for claiming an email domain for SSO
+ */
+export const claimOrganizationSSODomainBodySchema = claimOrganizationSSODomainRequestSchema;
 
 export const claimOrganizationSSODomainPathSchema = z.object({
   organizationID: claimOrganizationSSODomainPathOrganizationIDSchema
 });
 
-export const deleteOrganizationSSODomainPathOrganizationIDSchema = organizationIDSchema.describe(
-  'Unique identifier for a specific organization'
-);
+/**
+ * Unique identifier for a specific organization
+ */
+export const deleteOrganizationSSODomainPathOrganizationIDSchema = organizationIDSchema;
 
 /**
  * Email domain claimed for SSO
  */
-export const deleteOrganizationSSODomainPathDomainSchema = z.string().describe('Email domain claimed for SSO');
+export const deleteOrganizationSSODomainPathDomainSchema = z.string();
 
 export const deleteOrganizationSSODomainStatus204Schema = z.unknown();
 
-export const deleteOrganizationSSODomainStatus401Schema = z
-  .object({
-    id: z.string().optional().describe('Error identifier for tracking and debugging'),
-    message: z.string().describe('Human-readable error message explaining the issue')
-  })
-  .meta({ examples: [{ message: 'invalid API key' }] });
+/**
+ * @example {"message":"invalid API key"}
+ */
+export const deleteOrganizationSSODomainStatus401Schema = z.object({
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
+});
 
-export const deleteOrganizationSSODomainStatus403Schema = authErrorResponseSchema.describe('Error response');
+/**
+ * Error response
+ */
+export const deleteOrganizationSSODomainStatus403Schema = authErrorResponseSchema;
 
-export const deleteOrganizationSSODomainStatus409Schema = authErrorResponseSchema.describe('Error response');
+/**
+ * Error response
+ */
+export const deleteOrganizationSSODomainStatus409Schema = authErrorResponseSchema;
 
 export const deleteOrganizationSSODomainStatus5xxSchema = z.unknown();
 
@@ -2616,31 +3826,49 @@ export const deleteOrganizationSSODomainPathSchema = z.object({
   domain: deleteOrganizationSSODomainPathDomainSchema
 });
 
-export const verifyOrganizationSSODomainPathOrganizationIDSchema = organizationIDSchema.describe(
-  'Unique identifier for a specific organization'
-);
+/**
+ * Unique identifier for a specific organization
+ */
+export const verifyOrganizationSSODomainPathOrganizationIDSchema = organizationIDSchema;
 
 /**
  * Email domain claimed for SSO
  */
-export const verifyOrganizationSSODomainPathDomainSchema = z.string().describe('Email domain claimed for SSO');
+export const verifyOrganizationSSODomainPathDomainSchema = z.string();
 
-export const verifyOrganizationSSODomainStatus200Schema = organizationSSODomainSchema.describe(
-  'An email domain claimed by an organization for SSO'
-);
+/**
+ * An email domain claimed by an organization for SSO
+ */
+export const verifyOrganizationSSODomainStatus200Schema = organizationSSODomainSchema;
 
-export const verifyOrganizationSSODomainStatus401Schema = z
-  .object({
-    id: z.string().optional().describe('Error identifier for tracking and debugging'),
-    message: z.string().describe('Human-readable error message explaining the issue')
-  })
-  .meta({ examples: [{ message: 'invalid API key' }] });
+/**
+ * @example {"message":"invalid API key"}
+ */
+export const verifyOrganizationSSODomainStatus401Schema = z.object({
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
+});
 
-export const verifyOrganizationSSODomainStatus403Schema = authErrorResponseSchema.describe('Error response');
+/**
+ * Error response
+ */
+export const verifyOrganizationSSODomainStatus403Schema = authErrorResponseSchema;
 
-export const verifyOrganizationSSODomainStatus404Schema = authErrorResponseSchema.describe('Error response');
+/**
+ * Error response
+ */
+export const verifyOrganizationSSODomainStatus404Schema = authErrorResponseSchema;
 
-export const verifyOrganizationSSODomainStatus409Schema = authErrorResponseSchema.describe('Error response');
+/**
+ * Error response
+ */
+export const verifyOrganizationSSODomainStatus409Schema = authErrorResponseSchema;
 
 export const verifyOrganizationSSODomainStatus5xxSchema = z.unknown();
 
@@ -2659,29 +3887,50 @@ export const verifyOrganizationSSODomainPathSchema = z.object({
   domain: verifyOrganizationSSODomainPathDomainSchema
 });
 
-export const createOrganizationSSOProviderPathOrganizationIDSchema = organizationIDSchema.describe(
-  'Unique identifier for a specific organization'
-);
+/**
+ * Unique identifier for a specific organization
+ */
+export const createOrganizationSSOProviderPathOrganizationIDSchema = organizationIDSchema;
 
-export const createOrganizationSSOProviderStatus201Schema = organizationSSOProviderSchema.describe(
-  "An identity provider serving one of the organization's verified domains. The client secret is write-only and is never returned."
-);
+/**
+ * An identity provider serving one of the organization's verified domains. The client secret is write-only and is never returned.
+ */
+export const createOrganizationSSOProviderStatus201Schema = organizationSSOProviderSchema;
 
 export const createOrganizationSSOProviderStatus400Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
-export const createOrganizationSSOProviderStatus401Schema = z
-  .object({
-    id: z.string().optional().describe('Error identifier for tracking and debugging'),
-    message: z.string().describe('Human-readable error message explaining the issue')
-  })
-  .meta({ examples: [{ message: 'invalid API key' }] });
+/**
+ * @example {"message":"invalid API key"}
+ */
+export const createOrganizationSSOProviderStatus401Schema = z.object({
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
+});
 
-export const createOrganizationSSOProviderStatus403Schema = authErrorResponseSchema.describe('Error response');
+/**
+ * Error response
+ */
+export const createOrganizationSSOProviderStatus403Schema = authErrorResponseSchema;
 
-export const createOrganizationSSOProviderStatus409Schema = authErrorResponseSchema.describe('Error response');
+/**
+ * Error response
+ */
+export const createOrganizationSSOProviderStatus409Schema = authErrorResponseSchema;
 
 export const createOrganizationSSOProviderStatus5xxSchema = z.unknown();
 
@@ -2695,46 +3944,69 @@ export const createOrganizationSSOProviderErrorSchema = z.union([
   createOrganizationSSOProviderStatus5xxSchema
 ]);
 
-export const createOrganizationSSOProviderBodySchema = createOrganizationSSOProviderRequestSchema.describe(
-  'Request payload for registering an identity provider for a verified domain'
-);
+/**
+ * Request payload for registering an identity provider for a verified domain
+ */
+export const createOrganizationSSOProviderBodySchema = createOrganizationSSOProviderRequestSchema;
 
 export const createOrganizationSSOProviderPathSchema = z.object({
   organizationID: createOrganizationSSOProviderPathOrganizationIDSchema
 });
 
-export const updateOrganizationSSOProviderPathOrganizationIDSchema = organizationIDSchema.describe(
-  'Unique identifier for a specific organization'
-);
+/**
+ * Unique identifier for a specific organization
+ */
+export const updateOrganizationSSOProviderPathOrganizationIDSchema = organizationIDSchema;
 
 /**
  * Alias identifying one of the organization's SSO identity providers
  */
-export const updateOrganizationSSOProviderPathProviderAliasSchema = z
-  .string()
-  .describe("Alias identifying one of the organization's SSO identity providers");
+export const updateOrganizationSSOProviderPathProviderAliasSchema = z.string();
 
-export const updateOrganizationSSOProviderStatus200Schema = organizationSSOProviderSchema.describe(
-  "An identity provider serving one of the organization's verified domains. The client secret is write-only and is never returned."
-);
+/**
+ * An identity provider serving one of the organization's verified domains. The client secret is write-only and is never returned.
+ */
+export const updateOrganizationSSOProviderStatus200Schema = organizationSSOProviderSchema;
 
 export const updateOrganizationSSOProviderStatus400Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
-export const updateOrganizationSSOProviderStatus401Schema = z
-  .object({
-    id: z.string().optional().describe('Error identifier for tracking and debugging'),
-    message: z.string().describe('Human-readable error message explaining the issue')
-  })
-  .meta({ examples: [{ message: 'invalid API key' }] });
+/**
+ * @example {"message":"invalid API key"}
+ */
+export const updateOrganizationSSOProviderStatus401Schema = z.object({
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
+});
 
-export const updateOrganizationSSOProviderStatus403Schema = authErrorResponseSchema.describe('Error response');
+/**
+ * Error response
+ */
+export const updateOrganizationSSOProviderStatus403Schema = authErrorResponseSchema;
 
-export const updateOrganizationSSOProviderStatus404Schema = authErrorResponseSchema.describe('Error response');
+/**
+ * Error response
+ */
+export const updateOrganizationSSOProviderStatus404Schema = authErrorResponseSchema;
 
-export const updateOrganizationSSOProviderStatus409Schema = authErrorResponseSchema.describe('Error response');
+/**
+ * Error response
+ */
+export const updateOrganizationSSOProviderStatus409Schema = authErrorResponseSchema;
 
 export const updateOrganizationSSOProviderStatus5xxSchema = z.unknown();
 
@@ -2749,36 +4021,46 @@ export const updateOrganizationSSOProviderErrorSchema = z.union([
   updateOrganizationSSOProviderStatus5xxSchema
 ]);
 
-export const updateOrganizationSSOProviderBodySchema = updateOrganizationSSOProviderRequestSchema.describe(
-  "Request payload for replacing an identity provider's credentials"
-);
+/**
+ * Request payload for replacing an identity provider's credentials
+ */
+export const updateOrganizationSSOProviderBodySchema = updateOrganizationSSOProviderRequestSchema;
 
 export const updateOrganizationSSOProviderPathSchema = z.object({
   organizationID: updateOrganizationSSOProviderPathOrganizationIDSchema,
   providerAlias: updateOrganizationSSOProviderPathProviderAliasSchema
 });
 
-export const deleteOrganizationSSOProviderPathOrganizationIDSchema = organizationIDSchema.describe(
-  'Unique identifier for a specific organization'
-);
+/**
+ * Unique identifier for a specific organization
+ */
+export const deleteOrganizationSSOProviderPathOrganizationIDSchema = organizationIDSchema;
 
 /**
  * Alias identifying one of the organization's SSO identity providers
  */
-export const deleteOrganizationSSOProviderPathProviderAliasSchema = z
-  .string()
-  .describe("Alias identifying one of the organization's SSO identity providers");
+export const deleteOrganizationSSOProviderPathProviderAliasSchema = z.string();
 
 export const deleteOrganizationSSOProviderStatus204Schema = z.unknown();
 
-export const deleteOrganizationSSOProviderStatus401Schema = z
-  .object({
-    id: z.string().optional().describe('Error identifier for tracking and debugging'),
-    message: z.string().describe('Human-readable error message explaining the issue')
-  })
-  .meta({ examples: [{ message: 'invalid API key' }] });
+/**
+ * @example {"message":"invalid API key"}
+ */
+export const deleteOrganizationSSOProviderStatus401Schema = z.object({
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
+});
 
-export const deleteOrganizationSSOProviderStatus403Schema = authErrorResponseSchema.describe('Error response');
+/**
+ * Error response
+ */
+export const deleteOrganizationSSOProviderStatus403Schema = authErrorResponseSchema;
 
 export const deleteOrganizationSSOProviderStatus5xxSchema = z.unknown();
 
@@ -2795,33 +4077,49 @@ export const deleteOrganizationSSOProviderPathSchema = z.object({
   providerAlias: deleteOrganizationSSOProviderPathProviderAliasSchema
 });
 
-export const setOrganizationSSOProviderEnforcementPathOrganizationIDSchema = organizationIDSchema.describe(
-  'Unique identifier for a specific organization'
-);
+/**
+ * Unique identifier for a specific organization
+ */
+export const setOrganizationSSOProviderEnforcementPathOrganizationIDSchema = organizationIDSchema;
 
 /**
  * Alias identifying one of the organization's SSO identity providers
  */
-export const setOrganizationSSOProviderEnforcementPathProviderAliasSchema = z
-  .string()
-  .describe("Alias identifying one of the organization's SSO identity providers");
+export const setOrganizationSSOProviderEnforcementPathProviderAliasSchema = z.string();
 
-export const setOrganizationSSOProviderEnforcementStatus200Schema = organizationSSOProviderSchema.describe(
-  "An identity provider serving one of the organization's verified domains. The client secret is write-only and is never returned."
-);
+/**
+ * An identity provider serving one of the organization's verified domains. The client secret is write-only and is never returned.
+ */
+export const setOrganizationSSOProviderEnforcementStatus200Schema = organizationSSOProviderSchema;
 
-export const setOrganizationSSOProviderEnforcementStatus401Schema = z
-  .object({
-    id: z.string().optional().describe('Error identifier for tracking and debugging'),
-    message: z.string().describe('Human-readable error message explaining the issue')
-  })
-  .meta({ examples: [{ message: 'invalid API key' }] });
+/**
+ * @example {"message":"invalid API key"}
+ */
+export const setOrganizationSSOProviderEnforcementStatus401Schema = z.object({
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
+});
 
-export const setOrganizationSSOProviderEnforcementStatus403Schema = authErrorResponseSchema.describe('Error response');
+/**
+ * Error response
+ */
+export const setOrganizationSSOProviderEnforcementStatus403Schema = authErrorResponseSchema;
 
-export const setOrganizationSSOProviderEnforcementStatus404Schema = authErrorResponseSchema.describe('Error response');
+/**
+ * Error response
+ */
+export const setOrganizationSSOProviderEnforcementStatus404Schema = authErrorResponseSchema;
 
-export const setOrganizationSSOProviderEnforcementStatus409Schema = authErrorResponseSchema.describe('Error response');
+/**
+ * Error response
+ */
+export const setOrganizationSSOProviderEnforcementStatus409Schema = authErrorResponseSchema;
 
 export const setOrganizationSSOProviderEnforcementStatus5xxSchema = z.unknown();
 
@@ -2835,39 +4133,61 @@ export const setOrganizationSSOProviderEnforcementErrorSchema = z.union([
   setOrganizationSSOProviderEnforcementStatus5xxSchema
 ]);
 
-export const setOrganizationSSOProviderEnforcementBodySchema = organizationSSOEnforcementSchema.describe(
-  "Whether members on a provider's domain must sign in through it."
-);
+/**
+ * Whether members on a provider's domain must sign in through it.
+ */
+export const setOrganizationSSOProviderEnforcementBodySchema = organizationSSOEnforcementSchema;
 
 export const setOrganizationSSOProviderEnforcementPathSchema = z.object({
   organizationID: setOrganizationSSOProviderEnforcementPathOrganizationIDSchema,
   providerAlias: setOrganizationSSOProviderEnforcementPathProviderAliasSchema
 });
 
-export const createBillingCheckoutSessionPathOrganizationIDSchema = organizationIDSchema.describe(
-  'Unique identifier for a specific organization'
-);
+/**
+ * Unique identifier for a specific organization
+ */
+export const createBillingCheckoutSessionPathOrganizationIDSchema = organizationIDSchema;
 
 export const createBillingCheckoutSessionStatus200Schema = billingCheckoutSessionResponseSchema;
 
 export const createBillingCheckoutSessionStatus400Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
-export const createBillingCheckoutSessionStatus401Schema = z
-  .object({
-    id: z.string().optional().describe('Error identifier for tracking and debugging'),
-    message: z.string().describe('Human-readable error message explaining the issue')
-  })
-  .meta({ examples: [{ message: 'invalid API key' }] });
+/**
+ * @example {"message":"invalid API key"}
+ */
+export const createBillingCheckoutSessionStatus401Schema = z.object({
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
+});
 
-export const createBillingCheckoutSessionStatus403Schema = z
-  .object({
-    id: z.string().optional().describe('Error identifier for tracking and debugging'),
-    message: z.string().describe('Human-readable error message explaining the issue')
-  })
-  .meta({ examples: [{ message: 'invalid API key' }] });
+/**
+ * @example {"message":"invalid API key"}
+ */
+export const createBillingCheckoutSessionStatus403Schema = z.object({
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
+});
 
 export const createBillingCheckoutSessionStatus5xxSchema = z.unknown();
 
@@ -2884,30 +4204,51 @@ export const createBillingCheckoutSessionPathSchema = z.object({
   organizationID: createBillingCheckoutSessionPathOrganizationIDSchema
 });
 
-export const createBillingPaymentMethodSessionPathOrganizationIDSchema = organizationIDSchema.describe(
-  'Unique identifier for a specific organization'
-);
+/**
+ * Unique identifier for a specific organization
+ */
+export const createBillingPaymentMethodSessionPathOrganizationIDSchema = organizationIDSchema;
 
 export const createBillingPaymentMethodSessionStatus200Schema = billingPaymentMethodSessionResponseSchema;
 
 export const createBillingPaymentMethodSessionStatus400Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
-export const createBillingPaymentMethodSessionStatus401Schema = z
-  .object({
-    id: z.string().optional().describe('Error identifier for tracking and debugging'),
-    message: z.string().describe('Human-readable error message explaining the issue')
-  })
-  .meta({ examples: [{ message: 'invalid API key' }] });
+/**
+ * @example {"message":"invalid API key"}
+ */
+export const createBillingPaymentMethodSessionStatus401Schema = z.object({
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
+});
 
-export const createBillingPaymentMethodSessionStatus403Schema = z
-  .object({
-    id: z.string().optional().describe('Error identifier for tracking and debugging'),
-    message: z.string().describe('Human-readable error message explaining the issue')
-  })
-  .meta({ examples: [{ message: 'invalid API key' }] });
+/**
+ * @example {"message":"invalid API key"}
+ */
+export const createBillingPaymentMethodSessionStatus403Schema = z.object({
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
+});
 
 export const createBillingPaymentMethodSessionStatus5xxSchema = z.unknown();
 
@@ -2924,29 +4265,50 @@ export const createBillingPaymentMethodSessionPathSchema = z.object({
   organizationID: createBillingPaymentMethodSessionPathOrganizationIDSchema
 });
 
-export const getBillingCustomerPathOrganizationIDSchema = organizationIDSchema.describe(
-  'Unique identifier for a specific organization'
-);
+/**
+ * Unique identifier for a specific organization
+ */
+export const getBillingCustomerPathOrganizationIDSchema = organizationIDSchema;
 
 export const getBillingCustomerStatus200Schema = billingCustomerResponseSchema;
 
-export const getBillingCustomerStatus401Schema = z
-  .object({
-    id: z.string().optional().describe('Error identifier for tracking and debugging'),
-    message: z.string().describe('Human-readable error message explaining the issue')
-  })
-  .meta({ examples: [{ message: 'invalid API key' }] });
+/**
+ * @example {"message":"invalid API key"}
+ */
+export const getBillingCustomerStatus401Schema = z.object({
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
+});
 
-export const getBillingCustomerStatus403Schema = z
-  .object({
-    id: z.string().optional().describe('Error identifier for tracking and debugging'),
-    message: z.string().describe('Human-readable error message explaining the issue')
-  })
-  .meta({ examples: [{ message: 'invalid API key' }] });
+/**
+ * @example {"message":"invalid API key"}
+ */
+export const getBillingCustomerStatus403Schema = z.object({
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
+});
 
 export const getBillingCustomerStatus404Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const getBillingCustomerStatus5xxSchema = z.unknown();
@@ -2964,34 +4326,61 @@ export const getBillingCustomerPathSchema = z.object({
   organizationID: getBillingCustomerPathOrganizationIDSchema
 });
 
-export const updateBillingCustomerPathOrganizationIDSchema = organizationIDSchema.describe(
-  'Unique identifier for a specific organization'
-);
+/**
+ * Unique identifier for a specific organization
+ */
+export const updateBillingCustomerPathOrganizationIDSchema = organizationIDSchema;
 
 export const updateBillingCustomerStatus200Schema = billingCustomerResponseSchema;
 
 export const updateBillingCustomerStatus400Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
-export const updateBillingCustomerStatus401Schema = z
-  .object({
-    id: z.string().optional().describe('Error identifier for tracking and debugging'),
-    message: z.string().describe('Human-readable error message explaining the issue')
-  })
-  .meta({ examples: [{ message: 'invalid API key' }] });
+/**
+ * @example {"message":"invalid API key"}
+ */
+export const updateBillingCustomerStatus401Schema = z.object({
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
+});
 
-export const updateBillingCustomerStatus403Schema = z
-  .object({
-    id: z.string().optional().describe('Error identifier for tracking and debugging'),
-    message: z.string().describe('Human-readable error message explaining the issue')
-  })
-  .meta({ examples: [{ message: 'invalid API key' }] });
+/**
+ * @example {"message":"invalid API key"}
+ */
+export const updateBillingCustomerStatus403Schema = z.object({
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
+});
 
 export const updateBillingCustomerStatus404Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const updateBillingCustomerStatus5xxSchema = z.unknown();
@@ -3012,53 +4401,71 @@ export const updateBillingCustomerPathSchema = z.object({
   organizationID: updateBillingCustomerPathOrganizationIDSchema
 });
 
-export const getBillingInvoicesPathOrganizationIDSchema = organizationIDSchema.describe(
-  'Unique identifier for a specific organization'
-);
+/**
+ * Unique identifier for a specific organization
+ */
+export const getBillingInvoicesPathOrganizationIDSchema = organizationIDSchema;
 
 /**
  * Pagination cursor from a previous response
  */
-export const getBillingInvoicesQueryCursorSchema = z
-  .string()
-  .optional()
-  .describe('Pagination cursor from a previous response');
+export const getBillingInvoicesQueryCursorSchema = z.string().optional();
 
 /**
  * Number of invoices to fetch
  */
-export const getBillingInvoicesQueryLimitSchema = z
-  .int()
-  .min(1)
-  .max(100)
-  .optional()
-  .default(20)
-  .describe('Number of invoices to fetch');
+export const getBillingInvoicesQueryLimitSchema = z.int().min(1).max(100).optional().default(20);
 
 export const getBillingInvoicesStatus200Schema = billingInvoicesResponseSchema;
 
 export const getBillingInvoicesStatus400Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
-export const getBillingInvoicesStatus401Schema = z
-  .object({
-    id: z.string().optional().describe('Error identifier for tracking and debugging'),
-    message: z.string().describe('Human-readable error message explaining the issue')
-  })
-  .meta({ examples: [{ message: 'invalid API key' }] });
+/**
+ * @example {"message":"invalid API key"}
+ */
+export const getBillingInvoicesStatus401Schema = z.object({
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
+});
 
-export const getBillingInvoicesStatus403Schema = z
-  .object({
-    id: z.string().optional().describe('Error identifier for tracking and debugging'),
-    message: z.string().describe('Human-readable error message explaining the issue')
-  })
-  .meta({ examples: [{ message: 'invalid API key' }] });
+/**
+ * @example {"message":"invalid API key"}
+ */
+export const getBillingInvoicesStatus403Schema = z.object({
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
+});
 
 export const getBillingInvoicesStatus404Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const getBillingInvoicesStatus5xxSchema = z.unknown();
@@ -3082,29 +4489,50 @@ export const getBillingInvoicesQuerySchema = z.object({
   limit: getBillingInvoicesQueryLimitSchema
 });
 
-export const getBillingUpcomingInvoicePathOrganizationIDSchema = organizationIDSchema.describe(
-  'Unique identifier for a specific organization'
-);
+/**
+ * Unique identifier for a specific organization
+ */
+export const getBillingUpcomingInvoicePathOrganizationIDSchema = organizationIDSchema;
 
 export const getBillingUpcomingInvoiceStatus200Schema = billingUpcomingInvoiceResponseSchema;
 
-export const getBillingUpcomingInvoiceStatus401Schema = z
-  .object({
-    id: z.string().optional().describe('Error identifier for tracking and debugging'),
-    message: z.string().describe('Human-readable error message explaining the issue')
-  })
-  .meta({ examples: [{ message: 'invalid API key' }] });
+/**
+ * @example {"message":"invalid API key"}
+ */
+export const getBillingUpcomingInvoiceStatus401Schema = z.object({
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
+});
 
-export const getBillingUpcomingInvoiceStatus403Schema = z
-  .object({
-    id: z.string().optional().describe('Error identifier for tracking and debugging'),
-    message: z.string().describe('Human-readable error message explaining the issue')
-  })
-  .meta({ examples: [{ message: 'invalid API key' }] });
+/**
+ * @example {"message":"invalid API key"}
+ */
+export const getBillingUpcomingInvoiceStatus403Schema = z.object({
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
+});
 
 export const getBillingUpcomingInvoiceStatus404Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const getBillingUpcomingInvoiceStatus5xxSchema = z.unknown();
@@ -3125,20 +4553,39 @@ export const getBillingUpcomingInvoicePathSchema = z.object({
 export const registerMarketplaceStatus200Schema = z.unknown();
 
 export const registerMarketplaceStatus400Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
-export const registerMarketplaceStatus401Schema = z
-  .object({
-    id: z.string().optional().describe('Error identifier for tracking and debugging'),
-    message: z.string().describe('Human-readable error message explaining the issue')
-  })
-  .meta({ examples: [{ message: 'invalid API key' }] });
+/**
+ * @example {"message":"invalid API key"}
+ */
+export const registerMarketplaceStatus401Schema = z.object({
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
+});
 
 export const registerMarketplaceStatus409Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const registerMarketplaceStatus502Schema = z.object({
@@ -3154,25 +4601,42 @@ export const registerMarketplaceErrorSchema = z.union([
   registerMarketplaceStatus502Schema
 ]);
 
-export const registerMarketplaceBodySchema = marketplaceRegisterRequestSchema.describe(
-  'Request to register with a cloud marketplace'
-);
+/**
+ * Request to register with a cloud marketplace
+ */
+export const registerMarketplaceBodySchema = marketplaceRegisterRequestSchema;
 
 export const listUserAPIKeysStatus200Schema = z.object({
-  keys: z.array(APIKeyPreviewSchema).describe('Array of API keys for the user')
+  /**
+   * Array of API keys for the user
+   */
+  keys: z.array(APIKeyPreviewSchema)
 });
 
 export const listUserAPIKeysStatus400Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
-export const listUserAPIKeysStatus401Schema = z
-  .object({
-    id: z.string().optional().describe('Error identifier for tracking and debugging'),
-    message: z.string().describe('Human-readable error message explaining the issue')
-  })
-  .meta({ examples: [{ message: 'invalid API key' }] });
+/**
+ * @example {"message":"invalid API key"}
+ */
+export const listUserAPIKeysStatus401Schema = z.object({
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
+});
 
 export const listUserAPIKeysStatus5xxSchema = z.unknown();
 
@@ -3189,16 +4653,29 @@ export const createUserAPIKeyStatus201Schema = z.object({
 });
 
 export const createUserAPIKeyStatus400Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
-export const createUserAPIKeyStatus401Schema = z
-  .object({
-    id: z.string().optional().describe('Error identifier for tracking and debugging'),
-    message: z.string().describe('Human-readable error message explaining the issue')
-  })
-  .meta({ examples: [{ message: 'invalid API key' }] });
+/**
+ * @example {"message":"invalid API key"}
+ */
+export const createUserAPIKeyStatus401Schema = z.object({
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
+});
 
 export const createUserAPIKeyStatus5xxSchema = z.unknown();
 
@@ -3215,20 +4692,39 @@ export const createUserAPIKeyBodySchema = createAPIKeyRequestSchema;
 export const deleteUserAPIKeysStatus204Schema = z.unknown();
 
 export const deleteUserAPIKeysStatus400Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
-export const deleteUserAPIKeysStatus401Schema = z
-  .object({
-    id: z.string().optional().describe('Error identifier for tracking and debugging'),
-    message: z.string().describe('Human-readable error message explaining the issue')
-  })
-  .meta({ examples: [{ message: 'invalid API key' }] });
+/**
+ * @example {"message":"invalid API key"}
+ */
+export const deleteUserAPIKeysStatus401Schema = z.object({
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
+});
 
 export const deleteUserAPIKeysStatus404Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const deleteUserAPIKeysStatus5xxSchema = z.unknown();
@@ -3243,68 +4739,85 @@ export const deleteUserAPIKeysErrorSchema = z.union([
 ]);
 
 export const deleteUserAPIKeysBodySchema = z.object({
-  ids: z.array(z.string()).max(50).describe('Array of API key IDs to delete (maximum 50 keys per request)')
+  /**
+   * Array of API key IDs to delete (maximum 50 keys per request)
+   */
+  ids: z.array(z.string()).max(50)
 });
 
 /**
  * When `true`, return rows as arrays instead of objects.
  */
-export const queryHeaderArrayModeSchema = z
-  .enum(['true', 'false'])
-  .optional()
-  .describe('When `true`, return rows as arrays instead of objects.');
+export const queryHeaderArrayModeSchema = z.enum(['true', 'false']).optional();
 
 /**
  * When `true`, return all values as strings without type conversion.
  */
-export const queryHeaderRawTextOutputSchema = z
-  .enum(['true', 'false'])
-  .optional()
-  .describe('When `true`, return all values as strings without type conversion.');
+export const queryHeaderRawTextOutputSchema = z.enum(['true', 'false']).optional();
 
 /**
  * Transaction isolation level for batch queries.
  */
 export const queryHeaderBatchIsolationLevelSchema = z
   .enum(['ReadCommitted', 'ReadUncommitted', 'RepeatableRead', 'Serializable'])
-  .optional()
-  .describe('Transaction isolation level for batch queries.');
+  .optional();
 
 /**
  * When `true`, execute the batch transaction in read-only mode.
  */
-export const queryHeaderBatchReadOnlySchema = z
-  .enum(['true', 'false'])
-  .optional()
-  .describe('When `true`, execute the batch transaction in read-only mode.');
+export const queryHeaderBatchReadOnlySchema = z.enum(['true', 'false']).optional();
 
 /**
  * When `true`, execute the batch transaction in deferrable mode.
  */
-export const queryHeaderBatchDeferrableSchema = z
-  .enum(['true', 'false'])
-  .optional()
-  .describe('When `true`, execute the batch transaction in deferrable mode.');
+export const queryHeaderBatchDeferrableSchema = z.enum(['true', 'false']).optional();
 
 export const queryStatus200Schema = z.union([queryResultSchema.strict(), batchResponseSchema.strict()]);
 
-export const queryStatus400Schema = errorResponseSchema.describe('Error response with PostgreSQL error fields.');
+/**
+ * Error response with PostgreSQL error fields.
+ */
+export const queryStatus400Schema = errorResponseSchema;
 
-export const queryStatus401Schema = errorResponseSchema.describe('Error response with PostgreSQL error fields.');
+/**
+ * Error response with PostgreSQL error fields.
+ */
+export const queryStatus401Schema = errorResponseSchema;
 
-export const queryStatus403Schema = errorResponseSchema.describe('Error response with PostgreSQL error fields.');
+/**
+ * Error response with PostgreSQL error fields.
+ */
+export const queryStatus403Schema = errorResponseSchema;
 
-export const queryStatus404Schema = errorResponseSchema.describe('Error response with PostgreSQL error fields.');
+/**
+ * Error response with PostgreSQL error fields.
+ */
+export const queryStatus404Schema = errorResponseSchema;
 
-export const queryStatus409Schema = errorResponseSchema.describe('Error response with PostgreSQL error fields.');
+/**
+ * Error response with PostgreSQL error fields.
+ */
+export const queryStatus409Schema = errorResponseSchema;
 
-export const queryStatus413Schema = errorResponseSchema.describe('Error response with PostgreSQL error fields.');
+/**
+ * Error response with PostgreSQL error fields.
+ */
+export const queryStatus413Schema = errorResponseSchema;
 
-export const queryStatus500Schema = errorResponseSchema.describe('Error response with PostgreSQL error fields.');
+/**
+ * Error response with PostgreSQL error fields.
+ */
+export const queryStatus500Schema = errorResponseSchema;
 
-export const queryStatus503Schema = errorResponseSchema.describe('Error response with PostgreSQL error fields.');
+/**
+ * Error response with PostgreSQL error fields.
+ */
+export const queryStatus503Schema = errorResponseSchema;
 
-export const queryStatus504Schema = errorResponseSchema.describe('Error response with PostgreSQL error fields.');
+/**
+ * Error response with PostgreSQL error fields.
+ */
+export const queryStatus504Schema = errorResponseSchema;
 
 export const queryResponseSchema = queryStatus200Schema;
 
@@ -3320,9 +4833,10 @@ export const queryErrorSchema = z.union([
   queryStatus504Schema
 ]);
 
-export const queryBodySchema = SQLRequestSchema.describe(
-  'SQL query request. Provide either `query` for a single query or `queries` for a batch.'
-);
+/**
+ * SQL query request. Provide either `query` for a single query or `queries` for a batch.
+ */
+export const queryBodySchema = SQLRequestSchema;
 
 export const queryHeadersSchema = z.object({
   'Array-Mode': queryHeaderArrayModeSchema,
@@ -3343,26 +4857,19 @@ export const websocketErrorSchema = z.union([websocketStatus101Schema, websocket
 /**
  * Must list both `application/json` and `text/event-stream`.
  */
-export const sendMcpRequestHeaderAcceptSchema = z
-  .string()
-  .default('application/json, text/event-stream')
-  .describe('Must list both `application/json` and `text/event-stream`.');
+export const sendMcpRequestHeaderAcceptSchema = z.string().default('application/json, text/event-stream');
 
 /**
  * Protocol revision negotiated during `initialize`, echoed on every subsequent request.
  * Omitted on the `initialize` request itself.
+ * @example '2025-06-18'
  */
-export const sendMcpRequestHeaderMCPProtocolVersionSchema = z
-  .string()
-  .optional()
-  .describe(
-    'Protocol revision negotiated during `initialize`, echoed on every subsequent request.\nOmitted on the `initialize` request itself.\n'
-  )
-  .meta({ examples: ['2025-06-18'] });
+export const sendMcpRequestHeaderMCPProtocolVersionSchema = z.string().optional();
 
-export const sendMcpRequestStatus200Schema = JSONRPCResponseSchema.describe(
-  'A JSON-RPC 2.0 response. Exactly one of `result` or `error` is present.'
-);
+/**
+ * A JSON-RPC 2.0 response. Exactly one of `result` or `error` is present.
+ */
+export const sendMcpRequestStatus200Schema = JSONRPCResponseSchema;
 
 export const sendMcpRequestStatus202Schema = z.unknown();
 
@@ -3377,11 +4884,11 @@ export const sendMcpRequestStatus415Schema = z.unknown();
 export const sendMcpRequestStatus500Schema = z.unknown();
 
 export const sendMcpRequestStatus401HeadersSchema = z.object({
-  'WWW-Authenticate': z
-    .string()
-    .optional()
-    .describe('Bearer challenge pointing at the protected resource metadata, per RFC 9728.')
-    .meta({ examples: ['Bearer resource_metadata="https://api.xata.tech/.well-known/oauth-protected-resource/mcp"'] })
+  /**
+   * Bearer challenge pointing at the protected resource metadata, per RFC 9728.
+   * @example 'Bearer resource_metadata="https://api.xata.tech/.well-known/oauth-protected-resource/mcp"'
+   */
+  'WWW-Authenticate': z.string().optional()
 });
 
 export const sendMcpRequestResponseSchema = z.union([sendMcpRequestStatus200Schema, sendMcpRequestStatus202Schema]);
@@ -3394,9 +4901,12 @@ export const sendMcpRequestErrorSchema = z.union([
   sendMcpRequestStatus500Schema
 ]);
 
-export const sendMcpRequestBodySchema = JSONRPCMessageSchema.describe(
-  'A JSON-RPC 2.0 message. A request carries `id` and `method` and is answered with a\nresponse; a notification carries `method` without `id` and is not. The `method` and\n`params` values are defined by the MCP specification.\n'
-);
+/**
+ * A JSON-RPC 2.0 message. A request carries `id` and `method` and is answered with a
+ * response; a notification carries `method` without `id` and is not. The `method` and
+ * `params` values are defined by the MCP specification.
+ */
+export const sendMcpRequestBodySchema = JSONRPCMessageSchema;
 
 export const sendMcpRequestHeadersSchema = z.object({
   Accept: sendMcpRequestHeaderAcceptSchema,
@@ -3416,37 +4926,63 @@ export const githubWebhookErrorSchema = z.union([githubWebhookStatus400Schema, g
 /**
  * GitHub webhook event payload
  */
-export const githubWebhookBodySchema = z.looseObject({}).describe('GitHub webhook event payload');
+export const githubWebhookBodySchema = z.looseObject({});
 
-export const listRegionsPathOrganizationIDSchema = organizationIDSchema.describe(
-  'Unique identifier of the organization to check region availability for'
-);
+/**
+ * Unique identifier of the organization to check region availability for
+ */
+export const listRegionsPathOrganizationIDSchema = organizationIDSchema;
 
 export const listRegionsStatus200Schema = z.object({
-  regions: z
-    .array(
-      z.object({
-        id: z.string().describe('Unique identifier for the region'),
-        publicAccess: z.boolean().describe('Whether data plane is public-facing to the internet in this region'),
-        backupsEnabled: z.boolean().describe('Whether backups are enabled for branches created in this region'),
-        provider: z.enum(['aws', 'gcp', 'azure', 'custom']).describe('Cloud provider the region runs on'),
-        organizationId: z
-          .string()
-          .nullable()
-          .describe('Organization that owns this region, if set the region is only available to this organization')
-      })
-    )
-    .describe('Array of available regions with their properties')
+  /**
+   * Array of available regions with their properties
+   */
+  regions: z.array(
+    z.object({
+      /**
+       * Unique identifier for the region
+       */
+      id: z.string(),
+      /**
+       * Whether data plane is public-facing to the internet in this region
+       */
+      publicAccess: z.boolean(),
+      /**
+       * Whether backups are enabled for branches created in this region
+       */
+      backupsEnabled: z.boolean(),
+      /**
+       * Cloud provider the region runs on
+       */
+      provider: z.enum(['aws', 'gcp', 'azure', 'custom']),
+      /**
+       * Organization that owns this region, if set the region is only available to this organization
+       */
+      organizationId: z.string().nullable()
+    })
+  )
 });
 
 export const listRegionsStatus400Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const listRegionsStatus401Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the authentication or authorization issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the authentication or authorization issue
+   */
+  message: z.string()
 });
 
 export const listRegionsStatus5xxSchema = z.unknown();
@@ -3466,38 +5002,70 @@ export const listRegionsPathSchema = z.object({
   organizationID: listRegionsPathOrganizationIDSchema
 });
 
-export const listInstanceTypesPathOrganizationIDSchema = organizationIDSchema.describe(
-  'Unique identifier of the organization to check instance type availability for'
-);
+/**
+ * Unique identifier of the organization to check instance type availability for
+ */
+export const listInstanceTypesPathOrganizationIDSchema = organizationIDSchema;
 
 /**
  * Region to check instance type availability for
  */
-export const listInstanceTypesQueryRegionSchema = z.string().describe('Region to check instance type availability for');
+export const listInstanceTypesQueryRegionSchema = z.string();
 
 export const listInstanceTypesStatus200Schema = z.object({
-  instanceTypes: z
-    .array(
-      z.object({
-        name: z.string().describe('Instance type name'),
-        vcpus: z.int().describe('number of vCPUs'),
-        ram: z.int().describe('memory in Gi'),
-        hourlyRate: z.number().describe('price per hour for this instance type and region'),
-        storageMonthlyRate: z.number().describe('price per month for a GB of storage for this region'),
-        region: z.string().describe('region where this instance type is available')
-      })
-    )
-    .describe('Array of available instance types with their properties')
+  /**
+   * Array of available instance types with their properties
+   */
+  instanceTypes: z.array(
+    z.object({
+      /**
+       * Instance type name
+       */
+      name: z.string(),
+      /**
+       * number of vCPUs
+       */
+      vcpus: z.int(),
+      /**
+       * memory in Gi
+       */
+      ram: z.int(),
+      /**
+       * price per hour for this instance type and region
+       */
+      hourlyRate: z.number(),
+      /**
+       * price per month for a GB of storage for this region
+       */
+      storageMonthlyRate: z.number(),
+      /**
+       * region where this instance type is available
+       */
+      region: z.string()
+    })
+  )
 });
 
 export const listInstanceTypesStatus400Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const listInstanceTypesStatus401Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the authentication or authorization issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the authentication or authorization issue
+   */
+  message: z.string()
 });
 
 export const listInstanceTypesStatus5xxSchema = z.unknown();
@@ -3521,30 +5089,43 @@ export const listInstanceTypesQuerySchema = z.object({
   region: listInstanceTypesQueryRegionSchema
 });
 
-export const listImagesPathOrganizationIDSchema = organizationIDSchema.describe(
-  'Unique identifier of the organization to check image availability'
-);
+/**
+ * Unique identifier of the organization to check image availability
+ */
+export const listImagesPathOrganizationIDSchema = organizationIDSchema;
 
 /**
  * Region to check image availability for organization
  */
-export const listImagesQueryRegionSchema = z
-  .string()
-  .optional()
-  .describe('Region to check image availability for organization');
+export const listImagesQueryRegionSchema = z.string().optional();
 
 export const listImagesStatus200Schema = z.object({
-  images: z.array(imageSchema).describe('Array of available images with their properties')
+  /**
+   * Array of available images with their properties
+   */
+  images: z.array(imageSchema)
 });
 
 export const listImagesStatus400Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const listImagesStatus401Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the authentication or authorization issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the authentication or authorization issue
+   */
+  message: z.string()
 });
 
 export const listImagesStatus5xxSchema = z.unknown();
@@ -3568,32 +5149,48 @@ export const listImagesQuerySchema = z.object({
   region: listImagesQueryRegionSchema
 });
 
-export const listExtensionsPathOrganizationIDSchema = organizationIDSchema.describe(
-  'Unique identifier of the organization to check instance type availability for'
-);
+/**
+ * Unique identifier of the organization to check instance type availability for
+ */
+export const listExtensionsPathOrganizationIDSchema = organizationIDSchema;
 
 /**
  * Image for which we list extensions
  */
-export const listExtensionsQueryImageSchema = z.string().describe('Image for which we list extensions');
+export const listExtensionsQueryImageSchema = z.string();
 
 /**
  * Region to list extensions for image in
  */
-export const listExtensionsQueryRegionSchema = z.string().optional().describe('Region to list extensions for image in');
+export const listExtensionsQueryRegionSchema = z.string().optional();
 
 export const listExtensionsStatus200Schema = z.object({
-  extensions: z.array(extensionSchema).describe('Array of available images with their properties')
+  /**
+   * Array of available images with their properties
+   */
+  extensions: z.array(extensionSchema)
 });
 
 export const listExtensionsStatus400Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const listExtensionsStatus401Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the authentication or authorization issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the authentication or authorization issue
+   */
+  message: z.string()
 });
 
 export const listExtensionsStatus5xxSchema = z.unknown();
@@ -3618,22 +5215,36 @@ export const listExtensionsQuerySchema = z.object({
   region: listExtensionsQueryRegionSchema
 });
 
-export const getOrganizationLimitsPathOrganizationIDSchema = organizationIDSchema.describe(
-  'Unique identifier of the organization'
-);
+/**
+ * Unique identifier of the organization
+ */
+export const getOrganizationLimitsPathOrganizationIDSchema = organizationIDSchema;
 
-export const getOrganizationLimitsStatus200Schema = organizationLimitsSchema.describe(
-  'Effective resource limits for an organization, covering org-level defaults for all projects plus organization-specific constraints'
-);
+/**
+ * Effective resource limits for an organization, covering org-level defaults for all projects plus organization-specific constraints
+ */
+export const getOrganizationLimitsStatus200Schema = organizationLimitsSchema;
 
 export const getOrganizationLimitsStatus401Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the authentication or authorization issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the authentication or authorization issue
+   */
+  message: z.string()
 });
 
 export const getOrganizationLimitsStatus403Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the authentication or authorization issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the authentication or authorization issue
+   */
+  message: z.string()
 });
 
 export const getOrganizationLimitsStatus5xxSchema = z.unknown();
@@ -3650,22 +5261,38 @@ export const getOrganizationLimitsPathSchema = z.object({
   organizationID: getOrganizationLimitsPathOrganizationIDSchema
 });
 
-export const listProjectsPathOrganizationIDSchema = organizationIDSchema.describe(
-  'Unique identifier of the organization to list projects from'
-);
+/**
+ * Unique identifier of the organization to list projects from
+ */
+export const listProjectsPathOrganizationIDSchema = organizationIDSchema;
 
 export const listProjectsStatus200Schema = z.object({
-  projects: z.array(projectSchema).describe('Array of project objects with their metadata')
+  /**
+   * Array of project objects with their metadata
+   */
+  projects: z.array(projectSchema)
 });
 
 export const listProjectsStatus400Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const listProjectsStatus401Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the authentication or authorization issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the authentication or authorization issue
+   */
+  message: z.string()
 });
 
 export const listProjectsStatus5xxSchema = z.unknown();
@@ -3685,22 +5312,36 @@ export const listProjectsPathSchema = z.object({
   organizationID: listProjectsPathOrganizationIDSchema
 });
 
-export const createProjectPathOrganizationIDSchema = organizationIDSchema.describe(
-  'Unique identifier of the organization to create the project in'
-);
+/**
+ * Unique identifier of the organization to create the project in
+ */
+export const createProjectPathOrganizationIDSchema = organizationIDSchema;
 
-export const createProjectStatus201Schema = projectSchema.describe(
-  'Details of a project including its ID, name, and creation/update timestamps'
-);
+/**
+ * Details of a project including its ID, name, and creation/update timestamps
+ */
+export const createProjectStatus201Schema = projectSchema;
 
 export const createProjectStatus400Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const createProjectStatus401Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the authentication or authorization issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the authentication or authorization issue
+   */
+  message: z.string()
 });
 
 export const createProjectStatus5xxSchema = z.unknown();
@@ -3717,42 +5358,66 @@ export const createProjectErrorSchema = z.union([
 ]);
 
 export const createProjectBodySchema = z.object({
-  name: z.string().describe('Human-readable name for the new project'),
-  configuration: projectConfigurationSchema
-    .optional()
-    .describe('Configuration details for a project, including its scale to zero settings')
+  /**
+   * Human-readable name for the new project
+   */
+  name: z.string(),
+  /**
+   * Configuration details for a project, including its scale to zero settings
+   */
+  configuration: projectConfigurationSchema.optional()
 });
 
 export const createProjectPathSchema = z.object({
   organizationID: createProjectPathOrganizationIDSchema
 });
 
-export const getProjectPathOrganizationIDSchema = organizationIDSchema.describe(
-  'Unique identifier of the organization containing the project'
-);
+/**
+ * Unique identifier of the organization containing the project
+ */
+export const getProjectPathOrganizationIDSchema = organizationIDSchema;
 
 /**
  * Unique identifier of the project to retrieve
  */
-export const getProjectPathProjectIDSchema = z.string().describe('Unique identifier of the project to retrieve');
+export const getProjectPathProjectIDSchema = z.string();
 
-export const getProjectStatus200Schema = projectSchema.describe(
-  'Details of a project including its ID, name, and creation/update timestamps'
-);
+/**
+ * Details of a project including its ID, name, and creation/update timestamps
+ */
+export const getProjectStatus200Schema = projectSchema;
 
 export const getProjectStatus400Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const getProjectStatus401Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the authentication or authorization issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the authentication or authorization issue
+   */
+  message: z.string()
 });
 
 export const getProjectStatus404Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const getProjectStatus5xxSchema = z.unknown();
@@ -3774,32 +5439,52 @@ export const getProjectPathSchema = z.object({
   projectID: getProjectPathProjectIDSchema
 });
 
-export const updateProjectPathOrganizationIDSchema = organizationIDSchema.describe(
-  'Unique identifier of the organization containing the project'
-);
+/**
+ * Unique identifier of the organization containing the project
+ */
+export const updateProjectPathOrganizationIDSchema = organizationIDSchema;
 
 /**
  * Unique identifier of the project to update
  */
-export const updateProjectPathProjectIDSchema = z.string().describe('Unique identifier of the project to update');
+export const updateProjectPathProjectIDSchema = z.string();
 
-export const updateProjectStatus200Schema = projectSchema.describe(
-  'Details of a project including its ID, name, and creation/update timestamps'
-);
+/**
+ * Details of a project including its ID, name, and creation/update timestamps
+ */
+export const updateProjectStatus200Schema = projectSchema;
 
 export const updateProjectStatus400Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const updateProjectStatus401Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the authentication or authorization issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the authentication or authorization issue
+   */
+  message: z.string()
 });
 
 export const updateProjectStatus404Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const updateProjectStatus5xxSchema = z.unknown();
@@ -3817,8 +5502,14 @@ export const updateProjectErrorSchema = z.union([
 ]);
 
 export const updateProjectBodySchema = z.object({
-  name: z.string().optional().describe('New name for the project'),
-  configuration: updateProjectConfigurationSchema.optional().describe('Partial configuration update for a project')
+  /**
+   * New name for the project
+   */
+  name: z.string().optional(),
+  /**
+   * Partial configuration update for a project
+   */
+  configuration: updateProjectConfigurationSchema.optional()
 });
 
 export const updateProjectPathSchema = z.object({
@@ -3826,30 +5517,49 @@ export const updateProjectPathSchema = z.object({
   projectID: updateProjectPathProjectIDSchema
 });
 
-export const deleteProjectPathOrganizationIDSchema = organizationIDSchema.describe(
-  'Unique identifier of the organization containing the project'
-);
+/**
+ * Unique identifier of the organization containing the project
+ */
+export const deleteProjectPathOrganizationIDSchema = organizationIDSchema;
 
 /**
  * Unique identifier of the project to delete
  */
-export const deleteProjectPathProjectIDSchema = z.string().describe('Unique identifier of the project to delete');
+export const deleteProjectPathProjectIDSchema = z.string();
 
 export const deleteProjectStatus204Schema = z.unknown();
 
 export const deleteProjectStatus400Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const deleteProjectStatus401Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the authentication or authorization issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the authentication or authorization issue
+   */
+  message: z.string()
 });
 
 export const deleteProjectStatus404Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const deleteProjectStatus5xxSchema = z.unknown();
@@ -3871,24 +5581,30 @@ export const deleteProjectPathSchema = z.object({
   projectID: deleteProjectPathProjectIDSchema
 });
 
-export const getProjectLimitsPathOrganizationIDSchema = organizationIDSchema.describe(
-  'Unique identifier of the organization'
-);
+/**
+ * Unique identifier of the organization
+ */
+export const getProjectLimitsPathOrganizationIDSchema = organizationIDSchema;
 
 /**
  * Unique identifier of the project to get limits for
  */
-export const getProjectLimitsPathProjectIDSchema = z
-  .string()
-  .describe('Unique identifier of the project to get limits for');
+export const getProjectLimitsPathProjectIDSchema = z.string();
 
-export const getProjectLimitsStatus200Schema = effectiveProjectLimitsSchema.describe(
-  'Full set of resource limits applicable to a project and its branches'
-);
+/**
+ * Full set of resource limits applicable to a project and its branches
+ */
+export const getProjectLimitsStatus200Schema = effectiveProjectLimitsSchema;
 
 export const getProjectLimitsStatus401Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the authentication or authorization issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the authentication or authorization issue
+   */
+  message: z.string()
 });
 
 export const getProjectLimitsStatus5xxSchema = z.unknown();
@@ -3908,34 +5624,54 @@ export const getProjectLimitsPathSchema = z.object({
   projectID: getProjectLimitsPathProjectIDSchema
 });
 
-export const listBackupsPathOrganizationIDSchema = organizationIDSchema.describe(
-  'Unique identifier of the organization containing the project'
-);
+/**
+ * Unique identifier of the organization containing the project
+ */
+export const listBackupsPathOrganizationIDSchema = organizationIDSchema;
 
 /**
  * Unique identifier of the project to retrieve backups for
  */
-export const listBackupsPathProjectIDSchema = z
-  .string()
-  .describe('Unique identifier of the project to retrieve backups for');
+export const listBackupsPathProjectIDSchema = z.string();
 
 export const listBackupsStatus200Schema = z.object({
-  backups: z.array(backupMetadataSchema).describe('list of backups within the project')
+  /**
+   * list of backups within the project
+   */
+  backups: z.array(backupMetadataSchema)
 });
 
 export const listBackupsStatus400Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const listBackupsStatus401Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the authentication or authorization issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the authentication or authorization issue
+   */
+  message: z.string()
 });
 
 export const listBackupsStatus404Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const listBackupsStatus5xxSchema = z.unknown();
@@ -3957,37 +5693,57 @@ export const listBackupsPathSchema = z.object({
   projectID: listBackupsPathProjectIDSchema
 });
 
-export const getBackupPathOrganizationIDSchema = organizationIDSchema.describe(
-  'Unique identifier of the organization containing the project'
-);
+/**
+ * Unique identifier of the organization containing the project
+ */
+export const getBackupPathOrganizationIDSchema = organizationIDSchema;
 
 /**
  * Unique identifier of the project to retrieve backups for
  */
-export const getBackupPathProjectIDSchema = z
-  .string()
-  .describe('Unique identifier of the project to retrieve backups for');
+export const getBackupPathProjectIDSchema = z.string();
 
 /**
  * Unique identifier of the backup for the project
  */
-export const getBackupPathBackupIDSchema = z.string().describe('Unique identifier of the backup for the project');
+export const getBackupPathBackupIDSchema = z.string();
 
-export const getBackupStatus200Schema = backupMetadataSchema.describe('metadata about a continuous backup');
+/**
+ * metadata about a continuous backup
+ */
+export const getBackupStatus200Schema = backupMetadataSchema;
 
 export const getBackupStatus400Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const getBackupStatus401Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the authentication or authorization issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the authentication or authorization issue
+   */
+  message: z.string()
 });
 
 export const getBackupStatus404Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const getBackupStatus5xxSchema = z.unknown();
@@ -4010,34 +5766,54 @@ export const getBackupPathSchema = z.object({
   backupID: getBackupPathBackupIDSchema
 });
 
-export const listBranchesPathOrganizationIDSchema = organizationIDSchema.describe(
-  'Unique identifier of the organization containing the project'
-);
+/**
+ * Unique identifier of the organization containing the project
+ */
+export const listBranchesPathOrganizationIDSchema = organizationIDSchema;
 
 /**
  * Unique identifier of the project to list branches from
  */
-export const listBranchesPathProjectIDSchema = z
-  .string()
-  .describe('Unique identifier of the project to list branches from');
+export const listBranchesPathProjectIDSchema = z.string();
 
 export const listBranchesStatus200Schema = z.object({
-  branches: z.array(branchListMetadataSchema).describe('Array of branch objects with their metadata')
+  /**
+   * Array of branch objects with their metadata
+   */
+  branches: z.array(branchListMetadataSchema)
 });
 
 export const listBranchesStatus400Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const listBranchesStatus401Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the authentication or authorization issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the authentication or authorization issue
+   */
+  message: z.string()
 });
 
 export const listBranchesStatus404Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const listBranchesStatus5xxSchema = z.unknown();
@@ -4059,39 +5835,63 @@ export const listBranchesPathSchema = z.object({
   projectID: listBranchesPathProjectIDSchema
 });
 
-export const createBranchPathOrganizationIDSchema = organizationIDSchema.describe(
-  'Unique identifier of the organization containing the project'
-);
+/**
+ * Unique identifier of the organization containing the project
+ */
+export const createBranchPathOrganizationIDSchema = organizationIDSchema;
 
 /**
  * Unique identifier of the project to create the branch in
  */
-export const createBranchPathProjectIDSchema = z
-  .string()
-  .describe('Unique identifier of the project to create the branch in');
+export const createBranchPathProjectIDSchema = z.string();
 
-export const createBranchStatus201Schema = branchShortMetadataSchema.describe(
-  'Basic metadata about a branch, used in response to create/update operations'
-);
+/**
+ * Basic metadata about a branch, used in response to create/update operations
+ */
+export const createBranchStatus201Schema = branchShortMetadataSchema;
 
 export const createBranchStatus400Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const createBranchStatus401Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the authentication or authorization issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the authentication or authorization issue
+   */
+  message: z.string()
 });
 
 export const createBranchStatus404Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const createBranchStatus412Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the precondition failure')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the precondition failure
+   */
+  message: z.string()
 });
 
 export const createBranchStatus5xxSchema = z.unknown();
@@ -4109,50 +5909,67 @@ export const createBranchErrorSchema = z.union([
   createBranchStatusDefaultSchema
 ]);
 
-export const createBranchBodySchema = branchCreationDetailsSchema.describe(
-  'Details required when creating a new branch'
-);
+/**
+ * Details required when creating a new branch
+ */
+export const createBranchBodySchema = branchCreationDetailsSchema;
 
 export const createBranchPathSchema = z.object({
   organizationID: createBranchPathOrganizationIDSchema,
   projectID: createBranchPathProjectIDSchema
 });
 
-export const describeBranchPathOrganizationIDSchema = organizationIDSchema.describe(
-  'Unique identifier of the organization containing the project'
-);
+/**
+ * Unique identifier of the organization containing the project
+ */
+export const describeBranchPathOrganizationIDSchema = organizationIDSchema;
 
 /**
  * Unique identifier of the project containing the branch
  */
-export const describeBranchPathProjectIDSchema = z
-  .string()
-  .describe('Unique identifier of the project containing the branch');
+export const describeBranchPathProjectIDSchema = z.string();
 
 /**
  * Unique identifier of the branch to retrieve details for
  */
-export const describeBranchPathBranchIDSchema = z
-  .string()
-  .describe('Unique identifier of the branch to retrieve details for');
+export const describeBranchPathBranchIDSchema = z.string();
 
-export const describeBranchStatus200Schema = branchMetadataSchema.describe(
-  'Detailed metadata about a branch, including its status and configuration'
-);
+/**
+ * Detailed metadata about a branch, including its status and configuration
+ */
+export const describeBranchStatus200Schema = branchMetadataSchema;
 
 export const describeBranchStatus400Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const describeBranchStatus401Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the authentication or authorization issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the authentication or authorization issue
+   */
+  message: z.string()
 });
 
 export const describeBranchStatus404Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const describeBranchStatus5xxSchema = z.unknown();
@@ -4175,39 +5992,57 @@ export const describeBranchPathSchema = z.object({
   branchID: describeBranchPathBranchIDSchema
 });
 
-export const updateBranchPathOrganizationIDSchema = organizationIDSchema.describe(
-  'Unique identifier of the organization containing the project'
-);
+/**
+ * Unique identifier of the organization containing the project
+ */
+export const updateBranchPathOrganizationIDSchema = organizationIDSchema;
 
 /**
  * Unique identifier of the project containing the branch
  */
-export const updateBranchPathProjectIDSchema = z
-  .string()
-  .describe('Unique identifier of the project containing the branch');
+export const updateBranchPathProjectIDSchema = z.string();
 
 /**
  * Unique identifier of the branch to update
  */
-export const updateBranchPathBranchIDSchema = z.string().describe('Unique identifier of the branch to update');
+export const updateBranchPathBranchIDSchema = z.string();
 
-export const updateBranchStatus200Schema = branchShortMetadataSchema.describe(
-  'Basic metadata about a branch, used in response to create/update operations'
-);
+/**
+ * Basic metadata about a branch, used in response to create/update operations
+ */
+export const updateBranchStatus200Schema = branchShortMetadataSchema;
 
 export const updateBranchStatus400Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const updateBranchStatus401Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the authentication or authorization issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the authentication or authorization issue
+   */
+  message: z.string()
 });
 
 export const updateBranchStatus404Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const updateBranchStatus5xxSchema = z.unknown();
@@ -4224,9 +6059,10 @@ export const updateBranchErrorSchema = z.union([
   updateBranchStatusDefaultSchema
 ]);
 
-export const updateBranchBodySchema = branchUpdateDetailsSchema.describe(
-  'Details that can be updated for an existing branch'
-);
+/**
+ * Details that can be updated for an existing branch
+ */
+export const updateBranchBodySchema = branchUpdateDetailsSchema;
 
 export const updateBranchPathSchema = z.object({
   organizationID: updateBranchPathOrganizationIDSchema,
@@ -4234,37 +6070,54 @@ export const updateBranchPathSchema = z.object({
   branchID: updateBranchPathBranchIDSchema
 });
 
-export const deleteBranchPathOrganizationIDSchema = organizationIDSchema.describe(
-  'Unique identifier of the organization containing the project'
-);
+/**
+ * Unique identifier of the organization containing the project
+ */
+export const deleteBranchPathOrganizationIDSchema = organizationIDSchema;
 
 /**
  * Unique identifier of the project containing the branch
  */
-export const deleteBranchPathProjectIDSchema = z
-  .string()
-  .describe('Unique identifier of the project containing the branch');
+export const deleteBranchPathProjectIDSchema = z.string();
 
 /**
  * Unique identifier of the branch to delete
  */
-export const deleteBranchPathBranchIDSchema = z.string().describe('Unique identifier of the branch to delete');
+export const deleteBranchPathBranchIDSchema = z.string();
 
 export const deleteBranchStatus204Schema = z.unknown();
 
 export const deleteBranchStatus400Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const deleteBranchStatus401Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the authentication or authorization issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the authentication or authorization issue
+   */
+  message: z.string()
 });
 
 export const deleteBranchStatus404Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const deleteBranchStatus5xxSchema = z.unknown();
@@ -4296,29 +6149,44 @@ export const getBranchCredentialsPathBranchIDSchema = z.string();
 /**
  * Username that the credentials requested for, defaults to `xata`
  */
-export const getBranchCredentialsQueryUsernameSchema = z
-  .string()
-  .optional()
-  .default('xata')
-  .describe('Username that the credentials requested for, defaults to `xata`');
+export const getBranchCredentialsQueryUsernameSchema = z.string().optional().default('xata');
 
-export const getBranchCredentialsStatus200Schema = branchCredentialsSchema.describe(
-  'Credentials and connection details for accessing a branch'
-);
+/**
+ * Credentials and connection details for accessing a branch
+ */
+export const getBranchCredentialsStatus200Schema = branchCredentialsSchema;
 
 export const getBranchCredentialsStatus400Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const getBranchCredentialsStatus401Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the authentication or authorization issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the authentication or authorization issue
+   */
+  message: z.string()
 });
 
 export const getBranchCredentialsStatus404Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const getBranchCredentialsStatus5xxSchema = z.unknown();
@@ -4354,18 +6222,36 @@ export const rotateBranchCredentialsPathBranchIDSchema = z.string();
 export const rotateBranchCredentialsStatus204Schema = z.unknown();
 
 export const rotateBranchCredentialsStatus400Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const rotateBranchCredentialsStatus401Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the authentication or authorization issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the authentication or authorization issue
+   */
+  message: z.string()
 });
 
 export const rotateBranchCredentialsStatus404Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const rotateBranchCredentialsStatus5xxSchema = z.unknown();
@@ -4382,9 +6268,10 @@ export const rotateBranchCredentialsErrorSchema = z.union([
   rotateBranchCredentialsStatusDefaultSchema
 ]);
 
-export const rotateBranchCredentialsBodySchema = rotateCredentialsRequestSchema.describe(
-  'Request to rotate credentials for a branch database user'
-);
+/**
+ * Request to rotate credentials for a branch database user
+ */
+export const rotateBranchCredentialsBodySchema = rotateCredentialsRequestSchema;
 
 export const rotateBranchCredentialsPathSchema = z.object({
   organizationID: rotateBranchCredentialsPathOrganizationIDSchema,
@@ -4398,23 +6285,42 @@ export const branchMetricsPathProjectIDSchema = z.string();
 
 export const branchMetricsPathBranchIDSchema = z.string();
 
-export const branchMetricsStatus200Schema = branchMetricsSchema.describe(
-  'A collection of metrics (cpu, memory, disk,...) for each of the instances of a branch'
-);
+/**
+ * A collection of metrics (cpu, memory, disk,...) for each of the instances of a branch
+ */
+export const branchMetricsStatus200Schema = branchMetricsSchema;
 
 export const branchMetricsStatus400Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const branchMetricsStatus401Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the authentication or authorization issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the authentication or authorization issue
+   */
+  message: z.string()
 });
 
 export const branchMetricsStatus404Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const branchMetricsStatus5xxSchema = z.unknown();
@@ -4439,46 +6345,68 @@ export const branchMetricsPathSchema = z.object({
   branchID: branchMetricsPathBranchIDSchema
 });
 
-export const restoreFromBackupPathOrganizationIDSchema = organizationIDSchema.describe(
-  'Unique identifier of the organization containing the project'
-);
+/**
+ * Unique identifier of the organization containing the project
+ */
+export const restoreFromBackupPathOrganizationIDSchema = organizationIDSchema;
 
 /**
  * Unique identifier of the project containing the source branch
  */
-export const restoreFromBackupPathProjectIDSchema = z
-  .string()
-  .describe('Unique identifier of the project containing the source branch');
+export const restoreFromBackupPathProjectIDSchema = z.string();
 
 /**
  * Unique identifier of the source branch of the backup
  */
-export const restoreFromBackupPathBranchIDSchema = z
-  .string()
-  .describe('Unique identifier of the source branch of the backup');
+export const restoreFromBackupPathBranchIDSchema = z.string();
 
-export const restoreFromBackupStatus201Schema = branchShortMetadataSchema.describe(
-  'Basic metadata about a branch, used in response to create/update operations'
-);
+/**
+ * Basic metadata about a branch, used in response to create/update operations
+ */
+export const restoreFromBackupStatus201Schema = branchShortMetadataSchema;
 
 export const restoreFromBackupStatus400Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const restoreFromBackupStatus401Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the authentication or authorization issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the authentication or authorization issue
+   */
+  message: z.string()
 });
 
 export const restoreFromBackupStatus404Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const restoreFromBackupStatus412Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the precondition failure')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the precondition failure
+   */
+  message: z.string()
 });
 
 export const restoreFromBackupStatus5xxSchema = z.unknown();
@@ -4496,9 +6424,10 @@ export const restoreFromBackupErrorSchema = z.union([
   restoreFromBackupStatusDefaultSchema
 ]);
 
-export const restoreFromBackupBodySchema = restoreDetailsSchema.describe(
-  'Metadata about a backup, used in request to create a restore. If configuration is not provided, the branch will inherit the source branch configuration.'
-);
+/**
+ * Metadata about a backup, used in request to create a restore. If configuration is not provided, the branch will inherit the source branch configuration.
+ */
+export const restoreFromBackupBodySchema = restoreDetailsSchema;
 
 export const restoreFromBackupPathSchema = z.object({
   organizationID: restoreFromBackupPathOrganizationIDSchema,
@@ -4512,23 +6441,42 @@ export const branchLogsPathProjectIDSchema = z.string();
 
 export const branchLogsPathBranchIDSchema = z.string();
 
-export const branchLogsStatus200Schema = branchLogsSchema.describe(
-  'A collection of logs for each of the instances of a branch'
-);
+/**
+ * A collection of logs for each of the instances of a branch
+ */
+export const branchLogsStatus200Schema = branchLogsSchema;
 
 export const branchLogsStatus400Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const branchLogsStatus401Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the authentication or authorization issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the authentication or authorization issue
+   */
+  message: z.string()
 });
 
 export const branchLogsStatus404Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const branchLogsStatus5xxSchema = z.unknown();
@@ -4553,41 +6501,57 @@ export const branchLogsPathSchema = z.object({
   branchID: branchLogsPathBranchIDSchema
 });
 
-export const getBranchPostgresConfigPathOrganizationIDSchema = organizationIDSchema.describe(
-  'Unique identifier of the organization containing the project'
-);
+/**
+ * Unique identifier of the organization containing the project
+ */
+export const getBranchPostgresConfigPathOrganizationIDSchema = organizationIDSchema;
 
 /**
  * Unique identifier of the project containing the branch
  */
-export const getBranchPostgresConfigPathProjectIDSchema = z
-  .string()
-  .describe('Unique identifier of the project containing the branch');
+export const getBranchPostgresConfigPathProjectIDSchema = z.string();
 
 /**
  * Unique identifier of the branch to retrieve PostgreSQL configuration for
  */
-export const getBranchPostgresConfigPathBranchIDSchema = z
-  .string()
-  .describe('Unique identifier of the branch to retrieve PostgreSQL configuration for');
+export const getBranchPostgresConfigPathBranchIDSchema = z.string();
 
-export const getBranchPostgresConfigStatus200Schema = postgresConfigDetailsSchema.describe(
-  'Detailed information about PostgreSQL configuration parameters for a branch'
-);
+/**
+ * Detailed information about PostgreSQL configuration parameters for a branch
+ */
+export const getBranchPostgresConfigStatus200Schema = postgresConfigDetailsSchema;
 
 export const getBranchPostgresConfigStatus400Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const getBranchPostgresConfigStatus401Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the authentication or authorization issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the authentication or authorization issue
+   */
+  message: z.string()
 });
 
 export const getBranchPostgresConfigStatus404Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const getBranchPostgresConfigStatus5xxSchema = z.unknown();
@@ -4610,22 +6574,38 @@ export const getBranchPostgresConfigPathSchema = z.object({
   branchID: getBranchPostgresConfigPathBranchIDSchema
 });
 
-export const listGithubAppInstallationsPathOrganizationIDSchema = organizationIDSchema.describe(
-  'Unique identifier of the organization'
-);
+/**
+ * Unique identifier of the organization
+ */
+export const listGithubAppInstallationsPathOrganizationIDSchema = organizationIDSchema;
 
 export const listGithubAppInstallationsStatus200Schema = z.object({
-  installations: z.array(githubInstallationSchema).describe('Array of GitHub App installations')
+  /**
+   * Array of GitHub App installations
+   */
+  installations: z.array(githubInstallationSchema)
 });
 
 export const listGithubAppInstallationsStatus400Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const listGithubAppInstallationsStatus401Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the authentication or authorization issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the authentication or authorization issue
+   */
+  message: z.string()
 });
 
 export const listGithubAppInstallationsStatus5xxSchema = z.unknown();
@@ -4645,27 +6625,47 @@ export const listGithubAppInstallationsPathSchema = z.object({
   organizationID: listGithubAppInstallationsPathOrganizationIDSchema
 });
 
-export const createGithubAppInstallationPathOrganizationIDSchema = organizationIDSchema.describe(
-  'Unique identifier of the organization'
-);
+/**
+ * Unique identifier of the organization
+ */
+export const createGithubAppInstallationPathOrganizationIDSchema = organizationIDSchema;
 
-export const createGithubAppInstallationStatus201Schema = githubInstallationSchema.describe(
-  'A GitHub App installation associated with an organization'
-);
+/**
+ * A GitHub App installation associated with an organization
+ */
+export const createGithubAppInstallationStatus201Schema = githubInstallationSchema;
 
 export const createGithubAppInstallationStatus400Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const createGithubAppInstallationStatus401Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the authentication or authorization issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the authentication or authorization issue
+   */
+  message: z.string()
 });
 
 export const createGithubAppInstallationStatus409Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const createGithubAppInstallationStatus5xxSchema = z.unknown();
@@ -4688,39 +6688,63 @@ export const createGithubAppInstallationPathSchema = z.object({
   organizationID: createGithubAppInstallationPathOrganizationIDSchema
 });
 
-export const updateGithubAppInstallationPathOrganizationIDSchema = organizationIDSchema.describe(
-  'Unique identifier of the organization'
-);
+/**
+ * Unique identifier of the organization
+ */
+export const updateGithubAppInstallationPathOrganizationIDSchema = organizationIDSchema;
 
 /**
  * Unique identifier of the GitHub installation record
  */
-export const updateGithubAppInstallationPathGithubInstallationIDSchema = z
-  .string()
-  .describe('Unique identifier of the GitHub installation record');
+export const updateGithubAppInstallationPathGithubInstallationIDSchema = z.string();
 
-export const updateGithubAppInstallationStatus200Schema = githubInstallationSchema.describe(
-  'A GitHub App installation associated with an organization'
-);
+/**
+ * A GitHub App installation associated with an organization
+ */
+export const updateGithubAppInstallationStatus200Schema = githubInstallationSchema;
 
 export const updateGithubAppInstallationStatus400Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const updateGithubAppInstallationStatus401Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the authentication or authorization issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the authentication or authorization issue
+   */
+  message: z.string()
 });
 
 export const updateGithubAppInstallationStatus404Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const updateGithubAppInstallationStatus409Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const updateGithubAppInstallationStatus5xxSchema = z.unknown();
@@ -4745,34 +6769,48 @@ export const updateGithubAppInstallationPathSchema = z.object({
   githubInstallationID: updateGithubAppInstallationPathGithubInstallationIDSchema
 });
 
-export const getGithubRepositoryPathOrganizationIDSchema = organizationIDSchema.describe(
-  'Unique identifier of the organization'
-);
+/**
+ * Unique identifier of the organization
+ */
+export const getGithubRepositoryPathOrganizationIDSchema = organizationIDSchema;
 
 /**
  * Unique identifier of the project
  */
-export const getGithubRepositoryPathProjectIDSchema = z.string().describe('Unique identifier of the project');
+export const getGithubRepositoryPathProjectIDSchema = z.string();
 
 /**
  * Unique identifier of the branch
  */
-export const getGithubRepositoryPathBranchIDSchema = z.string().describe('Unique identifier of the branch');
+export const getGithubRepositoryPathBranchIDSchema = z.string();
 
 export const getGithubRepositoryStatus200Schema = z.object({
-  mapping: z
-    .union([githubRepositorySchema, z.null().nullable()])
-    .describe('Repository mapping details, null if no mapping exists')
+  /**
+   * Repository mapping details, null if no mapping exists
+   */
+  mapping: z.union([githubRepositorySchema, z.null().nullable()])
 });
 
 export const getGithubRepositoryStatus400Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const getGithubRepositoryStatus401Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the authentication or authorization issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the authentication or authorization issue
+   */
+  message: z.string()
 });
 
 export const getGithubRepositoryStatus5xxSchema = z.unknown();
@@ -4794,37 +6832,57 @@ export const getGithubRepositoryPathSchema = z.object({
   branchID: getGithubRepositoryPathBranchIDSchema
 });
 
-export const createGithubRepositoryPathOrganizationIDSchema = organizationIDSchema.describe(
-  'Unique identifier of the organization'
-);
+/**
+ * Unique identifier of the organization
+ */
+export const createGithubRepositoryPathOrganizationIDSchema = organizationIDSchema;
 
 /**
  * Unique identifier of the project
  */
-export const createGithubRepositoryPathProjectIDSchema = z.string().describe('Unique identifier of the project');
+export const createGithubRepositoryPathProjectIDSchema = z.string();
 
 /**
  * Unique identifier of the branch
  */
-export const createGithubRepositoryPathBranchIDSchema = z.string().describe('Unique identifier of the branch');
+export const createGithubRepositoryPathBranchIDSchema = z.string();
 
-export const createGithubRepositoryStatus201Schema = githubRepositorySchema.describe(
-  'A mapping between a GitHub repository and a Xata project'
-);
+/**
+ * A mapping between a GitHub repository and a Xata project
+ */
+export const createGithubRepositoryStatus201Schema = githubRepositorySchema;
 
 export const createGithubRepositoryStatus400Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const createGithubRepositoryStatus401Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the authentication or authorization issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the authentication or authorization issue
+   */
+  message: z.string()
 });
 
 export const createGithubRepositoryStatus409Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const createGithubRepositoryStatus5xxSchema = z.unknown();
@@ -4849,37 +6907,57 @@ export const createGithubRepositoryPathSchema = z.object({
   branchID: createGithubRepositoryPathBranchIDSchema
 });
 
-export const updateGithubRepositoryPathOrganizationIDSchema = organizationIDSchema.describe(
-  'Unique identifier of the organization'
-);
+/**
+ * Unique identifier of the organization
+ */
+export const updateGithubRepositoryPathOrganizationIDSchema = organizationIDSchema;
 
 /**
  * Unique identifier of the project
  */
-export const updateGithubRepositoryPathProjectIDSchema = z.string().describe('Unique identifier of the project');
+export const updateGithubRepositoryPathProjectIDSchema = z.string();
 
 /**
  * Unique identifier of the branch
  */
-export const updateGithubRepositoryPathBranchIDSchema = z.string().describe('Unique identifier of the branch');
+export const updateGithubRepositoryPathBranchIDSchema = z.string();
 
-export const updateGithubRepositoryStatus200Schema = githubRepositorySchema.describe(
-  'A mapping between a GitHub repository and a Xata project'
-);
+/**
+ * A mapping between a GitHub repository and a Xata project
+ */
+export const updateGithubRepositoryStatus200Schema = githubRepositorySchema;
 
 export const updateGithubRepositoryStatus400Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const updateGithubRepositoryStatus401Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the authentication or authorization issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the authentication or authorization issue
+   */
+  message: z.string()
 });
 
 export const updateGithubRepositoryStatus404Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const updateGithubRepositoryStatus5xxSchema = z.unknown();
@@ -4904,35 +6982,54 @@ export const updateGithubRepositoryPathSchema = z.object({
   branchID: updateGithubRepositoryPathBranchIDSchema
 });
 
-export const deleteGithubRepositoryPathOrganizationIDSchema = organizationIDSchema.describe(
-  'Unique identifier of the organization'
-);
+/**
+ * Unique identifier of the organization
+ */
+export const deleteGithubRepositoryPathOrganizationIDSchema = organizationIDSchema;
 
 /**
  * Unique identifier of the project
  */
-export const deleteGithubRepositoryPathProjectIDSchema = z.string().describe('Unique identifier of the project');
+export const deleteGithubRepositoryPathProjectIDSchema = z.string();
 
 /**
  * Unique identifier of the branch
  */
-export const deleteGithubRepositoryPathBranchIDSchema = z.string().describe('Unique identifier of the branch');
+export const deleteGithubRepositoryPathBranchIDSchema = z.string();
 
 export const deleteGithubRepositoryStatus204Schema = z.unknown();
 
 export const deleteGithubRepositoryStatus400Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const deleteGithubRepositoryStatus401Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the authentication or authorization issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the authentication or authorization issue
+   */
+  message: z.string()
 });
 
 export const deleteGithubRepositoryStatus404Schema = z.object({
-  id: z.string().optional().describe('Error identifier for tracking and debugging'),
-  message: z.string().describe('Human-readable error message explaining the issue')
+  /**
+   * Error identifier for tracking and debugging
+   */
+  id: z.string().optional(),
+  /**
+   * Human-readable error message explaining the issue
+   */
+  message: z.string()
 });
 
 export const deleteGithubRepositoryStatus5xxSchema = z.unknown();
@@ -4958,15 +7055,24 @@ export const deleteGithubRepositoryPathSchema = z.object({
 /**
  * Vercel installation id (icfg_...).
  */
-export const upsertInstallationPathInstallationIdSchema = z.string().describe('Vercel installation id (icfg_...).');
+export const upsertInstallationPathInstallationIdSchema = z.string();
 
 export const upsertInstallationStatus204Schema = z.unknown();
 
-export const upsertInstallationStatus400Schema = vercelErrorSchema.describe('Vercel Partner API error envelope.');
+/**
+ * Vercel Partner API error envelope.
+ */
+export const upsertInstallationStatus400Schema = vercelErrorSchema;
 
-export const upsertInstallationStatus403Schema = vercelErrorSchema.describe('Vercel Partner API error envelope.');
+/**
+ * Vercel Partner API error envelope.
+ */
+export const upsertInstallationStatus403Schema = vercelErrorSchema;
 
-export const upsertInstallationStatus409Schema = vercelErrorSchema.describe('Vercel Partner API error envelope.');
+/**
+ * Vercel Partner API error envelope.
+ */
+export const upsertInstallationStatus409Schema = vercelErrorSchema;
 
 export const upsertInstallationResponseSchema = upsertInstallationStatus204Schema;
 
@@ -4985,13 +7091,19 @@ export const upsertInstallationPathSchema = z.object({
 /**
  * Vercel installation id (icfg_...).
  */
-export const deleteInstallationPathInstallationIdSchema = z.string().describe('Vercel installation id (icfg_...).');
+export const deleteInstallationPathInstallationIdSchema = z.string();
 
 export const deleteInstallationStatus204Schema = z.unknown();
 
-export const deleteInstallationStatus403Schema = vercelErrorSchema.describe('Vercel Partner API error envelope.');
+/**
+ * Vercel Partner API error envelope.
+ */
+export const deleteInstallationStatus403Schema = vercelErrorSchema;
 
-export const deleteInstallationStatus409Schema = vercelErrorSchema.describe('Vercel Partner API error envelope.');
+/**
+ * Vercel Partner API error envelope.
+ */
+export const deleteInstallationStatus409Schema = vercelErrorSchema;
 
 export const deleteInstallationResponseSchema = deleteInstallationStatus204Schema;
 
@@ -5009,33 +7121,32 @@ export const deleteInstallationPathSchema = z.object({
 /**
  * Vercel product slug (e.g. xata-postgres).
  */
-export const listBillingPlansForProductPathProductSlugSchema = z
-  .string()
-  .describe('Vercel product slug (e.g. xata-postgres).');
+export const listBillingPlansForProductPathProductSlugSchema = z.string();
 
 /**
  * Opaque metadata forwarded by Vercel.
  */
-export const listBillingPlansForProductQueryMetadataSchema = z
-  .string()
-  .optional()
-  .describe('Opaque metadata forwarded by Vercel.');
+export const listBillingPlansForProductQueryMetadataSchema = z.string().optional();
 
-export const listBillingPlansForProductStatus200Schema = listBillingPlansResponseSchema.describe(
-  'The billing plans available for a product.'
-);
+/**
+ * The billing plans available for a product.
+ */
+export const listBillingPlansForProductStatus200Schema = listBillingPlansResponseSchema;
 
-export const listBillingPlansForProductStatus400Schema = vercelErrorSchema.describe(
-  'Vercel Partner API error envelope.'
-);
+/**
+ * Vercel Partner API error envelope.
+ */
+export const listBillingPlansForProductStatus400Schema = vercelErrorSchema;
 
-export const listBillingPlansForProductStatus403Schema = vercelErrorSchema.describe(
-  'Vercel Partner API error envelope.'
-);
+/**
+ * Vercel Partner API error envelope.
+ */
+export const listBillingPlansForProductStatus403Schema = vercelErrorSchema;
 
-export const listBillingPlansForProductStatus404Schema = vercelErrorSchema.describe(
-  'Vercel Partner API error envelope.'
-);
+/**
+ * Vercel Partner API error envelope.
+ */
+export const listBillingPlansForProductStatus404Schema = vercelErrorSchema;
 
 export const listBillingPlansForProductResponseSchema = listBillingPlansForProductStatus200Schema;
 
@@ -5056,22 +7167,34 @@ export const listBillingPlansForProductQuerySchema = z.object({
 /**
  * Vercel installation id (icfg_...).
  */
-export const getResourcePathInstallationIdSchema = z.string().describe('Vercel installation id (icfg_...).');
+export const getResourcePathInstallationIdSchema = z.string();
 
 /**
  * Vercel resource id.
  */
-export const getResourcePathResourceIdSchema = z.string().describe('Vercel resource id.');
+export const getResourcePathResourceIdSchema = z.string();
 
-export const getResourceStatus200Schema = resourceSchema.describe(
-  'A provisioned Vercel Marketplace resource. Matches Vercel\'s Partner API\n"Get Resource" response. Secrets/connection info are returned by Provision\nResource, not here.\n'
-);
+/**
+ * A provisioned Vercel Marketplace resource. Matches Vercel's Partner API
+ * "Get Resource" response. Secrets/connection info are returned by Provision
+ * Resource, not here.
+ */
+export const getResourceStatus200Schema = resourceSchema;
 
-export const getResourceStatus403Schema = resourceErrorSchema.describe('Vercel Partner API error envelope.');
+/**
+ * Vercel Partner API error envelope.
+ */
+export const getResourceStatus403Schema = resourceErrorSchema;
 
-export const getResourceStatus404Schema = resourceErrorSchema.describe('Vercel Partner API error envelope.');
+/**
+ * Vercel Partner API error envelope.
+ */
+export const getResourceStatus404Schema = resourceErrorSchema;
 
-export const getResourceStatus500Schema = resourceErrorSchema.describe('Vercel Partner API error envelope.');
+/**
+ * Vercel Partner API error envelope.
+ */
+export const getResourceStatus500Schema = resourceErrorSchema;
 
 export const getResourceResponseSchema = getResourceStatus200Schema;
 
@@ -5089,22 +7212,34 @@ export const getResourcePathSchema = z.object({
 /**
  * Vercel installation id (icfg_...).
  */
-export const deleteResourcePathInstallationIdSchema = z.string().describe('Vercel installation id (icfg_...).');
+export const deleteResourcePathInstallationIdSchema = z.string();
 
 /**
  * Vercel resource id.
  */
-export const deleteResourcePathResourceIdSchema = z.string().describe('Vercel resource id.');
+export const deleteResourcePathResourceIdSchema = z.string();
 
 export const deleteResourceStatus204Schema = z.unknown();
 
-export const deleteResourceStatus403Schema = resourceErrorSchema.describe('Vercel Partner API error envelope.');
+/**
+ * Vercel Partner API error envelope.
+ */
+export const deleteResourceStatus403Schema = resourceErrorSchema;
 
-export const deleteResourceStatus404Schema = resourceErrorSchema.describe('Vercel Partner API error envelope.');
+/**
+ * Vercel Partner API error envelope.
+ */
+export const deleteResourceStatus404Schema = resourceErrorSchema;
 
-export const deleteResourceStatus429Schema = resourceErrorSchema.describe('Vercel Partner API error envelope.');
+/**
+ * Vercel Partner API error envelope.
+ */
+export const deleteResourceStatus429Schema = resourceErrorSchema;
 
-export const deleteResourceStatus500Schema = resourceErrorSchema.describe('Vercel Partner API error envelope.');
+/**
+ * Vercel Partner API error envelope.
+ */
+export const deleteResourceStatus500Schema = resourceErrorSchema;
 
 export const deleteResourceResponseSchema = deleteResourceStatus204Schema;
 
@@ -5123,37 +7258,55 @@ export const deleteResourcePathSchema = z.object({
 /**
  * Vercel installation id (icfg_...).
  */
-export const provisionResourcePathInstallationIdSchema = z.string().describe('Vercel installation id (icfg_...).');
+export const provisionResourcePathInstallationIdSchema = z.string();
 
 /**
  * A stable key Vercel sends to make retries safe. A repeat with the same
  * key returns the existing resource; reusing it with a different body is a
  * conflict (409). Optional — without it each call provisions a new resource.
  */
-export const provisionResourceHeaderIdempotencyKeySchema = z
-  .string()
-  .optional()
-  .describe(
-    'A stable key Vercel sends to make retries safe. A repeat with the same\nkey returns the existing resource; reusing it with a different body is a\nconflict (409). Optional — without it each call provisions a new resource.\n'
-  );
+export const provisionResourceHeaderIdempotencyKeySchema = z.string().optional();
 
-export const provisionResourceStatus200Schema = provisionedResourceSchema.describe(
-  'A newly provisioned resource: the Resource fields plus the connection\nsecrets. Provision Resource is the only endpoint that returns secrets.\n'
-);
+/**
+ * A newly provisioned resource: the Resource fields plus the connection
+ * secrets. Provision Resource is the only endpoint that returns secrets.
+ */
+export const provisionResourceStatus200Schema = provisionedResourceSchema;
 
-export const provisionResourceStatus400Schema = resourceErrorSchema.describe('Vercel Partner API error envelope.');
+/**
+ * Vercel Partner API error envelope.
+ */
+export const provisionResourceStatus400Schema = resourceErrorSchema;
 
-export const provisionResourceStatus403Schema = resourceErrorSchema.describe('Vercel Partner API error envelope.');
+/**
+ * Vercel Partner API error envelope.
+ */
+export const provisionResourceStatus403Schema = resourceErrorSchema;
 
-export const provisionResourceStatus404Schema = resourceErrorSchema.describe('Vercel Partner API error envelope.');
+/**
+ * Vercel Partner API error envelope.
+ */
+export const provisionResourceStatus404Schema = resourceErrorSchema;
 
-export const provisionResourceStatus409Schema = resourceErrorSchema.describe('Vercel Partner API error envelope.');
+/**
+ * Vercel Partner API error envelope.
+ */
+export const provisionResourceStatus409Schema = resourceErrorSchema;
 
-export const provisionResourceStatus429Schema = resourceErrorSchema.describe('Vercel Partner API error envelope.');
+/**
+ * Vercel Partner API error envelope.
+ */
+export const provisionResourceStatus429Schema = resourceErrorSchema;
 
-export const provisionResourceStatus500Schema = resourceErrorSchema.describe('Vercel Partner API error envelope.');
+/**
+ * Vercel Partner API error envelope.
+ */
+export const provisionResourceStatus500Schema = resourceErrorSchema;
 
-export const provisionResourceStatus503Schema = resourceErrorSchema.describe('Vercel Partner API error envelope.');
+/**
+ * Vercel Partner API error envelope.
+ */
+export const provisionResourceStatus503Schema = resourceErrorSchema;
 
 export const provisionResourceResponseSchema = provisionResourceStatus200Schema;
 
@@ -5167,9 +7320,10 @@ export const provisionResourceErrorSchema = z.union([
   provisionResourceStatus503Schema
 ]);
 
-export const provisionResourceBodySchema = provisionResourceRequestSchema.describe(
-  'Vercel Provision Resource request body.'
-);
+/**
+ * Vercel Provision Resource request body.
+ */
+export const provisionResourceBodySchema = provisionResourceRequestSchema;
 
 export const provisionResourcePathSchema = z.object({
   installationId: provisionResourcePathInstallationIdSchema
@@ -5192,7 +7346,7 @@ export const orbWebhookErrorSchema = z.union([orbWebhookStatus400Schema, orbWebh
 /**
  * Orb webhook event payload
  */
-export const orbWebhookBodySchema = z.looseObject({}).describe('Orb webhook event payload');
+export const orbWebhookBodySchema = z.looseObject({});
 
 export const stripeWebhookStatus200Schema = z.unknown();
 
@@ -5207,4 +7361,4 @@ export const stripeWebhookErrorSchema = z.union([stripeWebhookStatus400Schema, s
 /**
  * Stripe webhook event payload
  */
-export const stripeWebhookBodySchema = z.looseObject({}).describe('Stripe webhook event payload');
+export const stripeWebhookBodySchema = z.looseObject({});
