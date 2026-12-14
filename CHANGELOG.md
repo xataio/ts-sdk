@@ -1,5 +1,11 @@
 # @xata.io/api
 
+## 0.1.36
+
+### Patch Changes
+
+- [#3501](https://github.com/xataio/frontend/pull/3501) [`b9c3503`](https://github.com/xataio/frontend/commit/b9c35038c8856dab66d9768fc92d3664f0e9c8cd) Thanks [@xata-bot](https://github.com/xata-bot)! - [Generated] Update API handlers
+
 ## 0.1.35
 
 ### Patch Changes
