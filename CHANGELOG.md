@@ -1,5 +1,12 @@
 # @xata.io/api
 
+## 0.1.38
+
+### Patch Changes
+
+- Updated dependencies [[`5097202`](https://github.com/xataio/frontend/commit/50972024fa4931ba5a60a4968a440cfa0ac8a09c)]:
+  - @xata.io/lang@0.0.8
+
 ## 0.1.37
 
 ### Patch Changes

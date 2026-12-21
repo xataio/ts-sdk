@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@xata.io/lang':
-        specifier: 0.0.7
-        version: 0.0.7
+        specifier: 0.0.8
+        version: 0.0.8
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -591,8 +591,8 @@ packages:
   '@vitest/spy@5.1.2':
     resolution: {integrity: sha512-PQl0/3+p9GaY71+MHywN6oyHfLhVDD5kcbm7oNRldA2F0ExMU3S8RQdnpteJ9gFAdK5P6KCgE6LqCpUgy57KzA==}
 
-  '@xata.io/lang@0.0.7':
-    resolution: {integrity: sha512-4tohSKWJuRdHKBzxC1+f0a8NSWnIRlAT/4EolVJipe7XuoHIluxqZgy8bFIRz/9LoP2ag6b/E7Syx3lAxYq+2A==}
+  '@xata.io/lang@0.0.8':
+    resolution: {integrity: sha512-CWTb0iuYztlwT4mSjd1CgH32JKcCTL2e2SXeQDici5CwKlVFe0vvJtCqsUsrHfrMDDDJOpx/QxCJ86NWqXb5KA==}
 
   '@xata.io/tsconfig@0.0.2':
     resolution: {integrity: sha512-7uY1tUBZbA1g7PTSrJ+DWEo1qOxIpN3DU1W94ttWL7Ns76+DmL1JVYtXOw6i9Ta7SYeEii3pxQZnaOQRLe/EAw==}
@@ -673,8 +673,8 @@ packages:
   es-module-lexer@2.3.2:
     resolution: {integrity: sha512-poHGpORABojJJucnV9KbOavETW8lBVnphkW77ER5/BQ5Fz7oXSoCNek7IH3vR5nRjdsEz926ibFYX8KtLQmdyw==}
 
-  es-toolkit@1.52.0:
-    resolution: {integrity: sha512-XTNEJQh1tY1ZJVcf6ayP/2n4ZPyaHlW2FWs7xvw5ddPuhUVjLD3olQVQS7kf58JbAB48iL0uL/jerTrjtV3lDA==}
+  es-toolkit@1.54.0:
+    resolution: {integrity: sha512-FJGi3boRWj37yPXkjLxSJnz0NZoDrBZbmWFz1EBu4bi57oeiOubUrucPwm4TEF4z5G4RIfD28utqMrXa/evTNQ==}
 
   estree-walker@3.0.3:
     resolution: {integrity: sha512-7RUKfXgSMMkzt6ZuXmqapOurLGPPfgj6l9uRZ7lRGolvk0y2yocc35LdcxKC5PQZdn2DMqioAQ2NoWcrTKmm6g==}
@@ -1550,11 +1550,11 @@ snapshots:
 
   '@vitest/spy@5.1.2': {}
 
-  '@xata.io/lang@0.0.7':
+  '@xata.io/lang@0.0.8':
     dependencies:
       '@date-fns/tz': 1.5.0
       date-fns: 4.4.0
-      es-toolkit: 1.52.0
+      es-toolkit: 1.54.0
       ipaddr.js: 2.5.0
 
   '@xata.io/tsconfig@0.0.2': {}
@@ -1612,7 +1612,7 @@ snapshots:
 
   es-module-lexer@2.3.2: {}
 
-  es-toolkit@1.52.0: {}
+  es-toolkit@1.54.0: {}
 
   estree-walker@3.0.3:
     dependencies:
