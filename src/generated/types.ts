@@ -290,17 +290,14 @@ export type BillingCredit = {
 
 export type BillingCreditDetails = {
   /**
-   * @description
    * Format: `double`
    */
   total_lifetime_credits: number;
   /**
-   * @description
    * Format: `date-time`
    */
   last_expiry: string | null;
   /**
-   * @description
    * Format: `date-time`
    */
   last_expiry_with_balance: string | null;
@@ -309,12 +306,10 @@ export type BillingCreditDetails = {
    */
   active_credits: BillingCredit[];
   /**
-   * @description
    * Format: `date-time`
    */
   last_active_credit_expiry: string | null;
   /**
-   * @description
    * Format: `double`
    */
   total_active_credits: number;
@@ -330,7 +325,6 @@ export type BillingCreditDetails = {
 
 export type BillingCustomerResponse = {
   /**
-   * @description
    * Format: `email`
    */
   billing_email: string;
@@ -357,7 +351,6 @@ export type BillingCustomerResponse = {
 
 export type UpdateBillingCustomerRequest = {
   /**
-   * @description
    * Format: `email`
    */
   billing_email: string;
@@ -384,7 +377,6 @@ export type BillingInvoice = {
   amount_due: number;
   currency: string;
   /**
-   * @description
    * Format: `date-time`
    */
   invoice_date: string;
@@ -404,7 +396,6 @@ export type BillingInvoicesResponse = {
 
 export type BillingUpcomingInvoiceResponse = {
   /**
-   * @description
    * Format: `date-time`
    */
   created_at: string;
@@ -416,7 +407,6 @@ export type BillingUpcomingInvoiceResponse = {
   amount_due: number;
   currency: string;
   /**
-   * @description
    * Format: `date-time`
    */
   target_date: string;
@@ -433,7 +423,6 @@ export type BillingUpcomingInvoiceResponse = {
    */
   total: number;
   /**
-   * @description
    * Format: `uri`
    */
   hosted_invoice_url: string | null;
@@ -531,7 +520,6 @@ export type APIKeyPreview = {
    */
   branches: string[];
   /**
-   * @description
    * Format: `date-time`
    */
   created_at: string;
@@ -571,7 +559,6 @@ export type FullAPIKey = {
    */
   branches: string[];
   /**
-   * @description
    * Format: `date-time`
    */
   created_at: string;
@@ -2048,7 +2035,6 @@ export type MetricSeries = {
   aggregation: MetricSeriesAggregationEnum;
   values: {
     /**
-     * @description
      * Format: `date-time`
      */
     timestamp: string;
@@ -2076,12 +2062,10 @@ export type BranchMetricResult = {
  */
 export type BranchMetrics = {
   /**
-   * @description
    * Format: `date-time`
    */
   start: string;
   /**
-   * @description
    * Format: `date-time`
    */
   end: string;
@@ -2172,7 +2156,6 @@ export type LogLevel = (typeof logLevel)[keyof typeof logLevel];
 
 export type LogEntry = {
   /**
-   * @description
    * Format: `date-time`
    */
   timestamp: string;
@@ -2193,12 +2176,10 @@ export type LogEntry = {
  */
 export type BranchLogs = {
   /**
-   * @description
    * Format: `date-time`
    */
   start: string;
   /**
-   * @description
    * Format: `date-time`
    */
   end: string;

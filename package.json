@@ -1,7 +1,7 @@
 {
   "name": "@xata.io/api",
   "private": false,
-  "version": "0.1.36",
+  "version": "0.1.37",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
@@ -14,13 +14,13 @@
   },
   "devDependencies": {
     "@dotenvx/dotenvx": "2.38.2",
-    "@kubb/adapter-oas": "5.41.3",
-    "@kubb/plugin-ts": "6.0.13",
-    "@kubb/plugin-zod": "5.14.1",
+    "@kubb/adapter-oas": "5.41.7",
+    "@kubb/plugin-ts": "6.0.14",
+    "@kubb/plugin-zod": "5.14.2",
     "@types/node": "26.6.12",
     "@xata.io/tsconfig": "0.0.2",
-    "kubb": "5.41.3",
-    "typescript": "7.0.2",
+    "kubb": "5.41.7",
+    "typescript": "7.1.2",
     "vitest": "5.1.2"
   },
   "scripts": {
