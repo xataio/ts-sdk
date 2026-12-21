@@ -1,5 +1,11 @@
 # @xata.io/api
 
+## 0.1.37
+
+### Patch Changes
+
+- [#3510](https://github.com/xataio/frontend/pull/3510) [`c049bbb`](https://github.com/xataio/frontend/commit/c049bbb79115e0a36fcedaeb21eb47eba29e7866) Thanks [@xata-bot](https://github.com/xata-bot)! - [Generated] Regenerate API types with kubb 5.41.7, which drops empty `@description` tags
+
 ## 0.1.36
 
 ### Patch Changes
